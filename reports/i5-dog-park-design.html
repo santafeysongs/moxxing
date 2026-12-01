@@ -1,0 +1,632 @@
+<title>Dog Stop Design</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a site plan up top that the rest of the page explains, component by component, on sun-bleached neutrals with highway-sign blue. */
+:root {
+  --bg: #f6f3ec; --bg-2: #ece8de; --fg: #1d1c18; --fg-2: #5d5a50; --line: #d9d4c7;
+  --accent: #0c5aa6; --accent-ink: #ffffff; --card: #ffffff;
+  --warn-bg: #fff2d6; --warn-fg: #6b4300;
+  --turf: #b9d7a3; --turf-2: #9cc482; --dg: #e3d3b4; --gravel: #d9d3c6; --asphalt: #c9c6bd; --water: #a9cfe8; --roof: #8a8f99; --roof-2: #6f7580; --fence: #2b2a26; --septic: #e8dfc8; --basin: #cfe1ea;
+  --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171b; --bg-2: #1d2026; --fg: #ebe8e0; --fg-2: #a39f93; --line: #30343c;
+    --accent: #4d9bf0; --accent-ink: #0b1a2c; --card: #1b1e24; --warn-bg: #3a2c0a; --warn-fg: #ffd98a;
+    --turf: #3f6b3a; --turf-2: #4f8248; --dg: #6b5f48; --gravel: #4a4c50; --asphalt: #3c3e43; --water: #2f5f80; --roof: #9aa0ab; --roof-2: #b8bec8; --fence: #e6e3dc; --septic: #5a5340; --basin: #2d4552;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171b; --bg-2: #1d2026; --fg: #ebe8e0; --fg-2: #a39f93; --line: #30343c;
+  --accent: #4d9bf0; --accent-ink: #0b1a2c; --card: #1b1e24; --warn-bg: #3a2c0a; --warn-fg: #ffd98a;
+  --turf: #3f6b3a; --turf-2: #4f8248; --dg: #6b5f48; --gravel: #4a4c50; --asphalt: #3c3e43; --water: #2f5f80; --roof: #9aa0ab; --roof-2: #b8bec8; --fence: #e6e3dc; --septic: #5a5340; --basin: #2d4552;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { max-width: 68ch; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font-family: var(--display); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2); font-weight: 500; }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; gap: 0.25rem; overflow-x: auto; padding-block: 0.6rem; scrollbar-width: none; }
+.nav .wrap::-webkit-scrollbar { display: none; }
+.nav a { flex: 0 0 auto; font-family: var(--display); font-size: 0.85rem; font-weight: 500; color: var(--fg-2); text-decoration: none; padding: 0.35rem 0.7rem; border-radius: 999px; white-space: nowrap; }
+.nav a:hover, .nav a.on { color: var(--fg); background: var(--bg-2); }
+.hero { padding-block: 2.5rem 2rem; border-bottom: 1px solid var(--line); }
+.hero p.lead { font-size: 1.1rem; margin-top: 1rem; }
+section { padding-block: 2.75rem; border-bottom: 1px solid var(--line); scroll-margin-top: 4rem; }
+.answer { margin-top: 1rem; padding: 1rem 1.25rem; border-left: 3px solid var(--accent); background: var(--bg-2); border-radius: 0 8px 8px 0; }
+.answer p { max-width: none; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+.cols > * { min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.25rem; }
+.card h3 { display: flex; align-items: baseline; gap: 0.6rem; }
+.card h3 .k { font-family: var(--display); color: var(--accent); font-size: 0.9rem; min-width: 1.4rem; }
+.card p, .card li { font-size: 0.95rem; }
+.card ul { margin: 0.6rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.card .pick { margin-top: 0.75rem; padding: 0.6rem 0.8rem; background: var(--bg-2); border-radius: 8px; font-size: 0.9rem; }
+.card .pick strong { color: var(--accent); }
+.flag { margin-top: 1rem; background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 0.7rem 0.9rem; font-size: 0.9rem; max-width: none; }
+.tablewrap { overflow-x: auto; margin-top: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 640px; }
+th, td { text-align: left; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--display); font-weight: 700; font-size: 0.8rem; color: var(--fg-2); background: var(--bg-2); }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.total td { font-weight: 600; background: var(--bg-2); }
+.caption { font-size: 0.82rem; color: var(--fg-2); margin-top: 0.6rem; max-width: none; }
+.pill { display: inline-block; font-family: var(--display); font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); vertical-align: middle; }
+.pill.muted { background: var(--bg-2); color: var(--fg-2); }
+
+/* site plan */
+.plan { margin-top: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0.75rem; }
+.plan svg { width: 100%; height: auto; display: block; font-family: var(--body); }
+.plan text { fill: var(--fg); font-size: 11px; }
+.plan text.dim { fill: var(--fg-2); font-size: 10px; }
+.plan .num text { fill: var(--accent-ink); font-family: var(--display); font-weight: 700; font-size: 11px; }
+.plan .num circle { fill: var(--accent); }
+.plan .fence { stroke: var(--fence); stroke-width: 2.5; fill: none; }
+.plan .fence-light { stroke: var(--fence); stroke-width: 1.5; fill: none; stroke-dasharray: 6 3; }
+.plan .path { stroke: var(--dg); stroke-width: 6; fill: none; stroke-linecap: round; }
+.plan .pipe { stroke: var(--water); stroke-width: 2; fill: none; stroke-dasharray: 4 3; }
+.plan .ws { fill: var(--fg-2); }
+.plan .lp { fill: none; stroke: var(--fg-2); stroke-width: 1.5; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.35rem 1.25rem; margin-top: 1rem; font-size: 0.9rem; }
+.legend div { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.5rem; align-items: baseline; }
+.legend b { font-family: var(--display); color: var(--accent); }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--fg-2); }
+.swatches span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.swatches i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+
+/* flows */
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-top: 1.25rem; counter-reset: s; }
+.flow .st { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; font-size: 0.92rem; }
+.flow .st::before { counter-increment: s; content: counter(s); display: block; font-family: var(--display); font-weight: 700; color: var(--accent); margin-bottom: 0.25rem; }
+.flow .st strong { display: block; margin-bottom: 0.2rem; }
+
+.renders { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+.renders figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.renders img { display: block; width: 100%; height: auto; max-width: 100%; }
+.renders figcaption { padding: 0.75rem 1rem; font-size: 0.85rem; color: var(--fg-2); }
+footer { padding-block: 2rem 3rem; color: var(--fg-2); font-size: 0.9rem; }
+footer p { max-width: none; }
+@media (prefers-reduced-motion: no-preference) { .nav a { transition: background 120ms ease, color 120ms ease; } }
+</style>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a href="#plan">Site plan</a>
+    <a href="#visit">A visit</a>
+    <a href="#gate">Pay gate</a>
+    <a href="#fence">Fence</a>
+    <a href="#surface">Surface</a>
+    <a href="#water">Water &amp; plumbing</a>
+    <a href="#poop">Poop</a>
+    <a href="#shade">Shade &amp; power</a>
+    <a href="#vending">Vending</a>
+    <a href="#rules">Rules &amp; staff</a>
+    <a href="#bom">Cost to build</a>
+    <a href="#renders">Renders</a>
+    <a href="targets.html">Landowner call sheet</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Design package · I-5 roadside dog park · leased-pad version · December 2026</div>
+    <h1 style="margin-top:0.6rem">A 4-acre dog stop you can build on someone else's corner</h1>
+    <p class="lead">This is the technical design for the asset-light plan: lease 3 to 5 acres from a gas station, charging site or developer at an I-5 interchange, and build only what travelers come for. Two fenced turf yards under big shade, a staffed double-gate check-in with tap-to-pay, dog fountains and a wash station, bag stations every 100 feet with a daily pickup routine, outdoor-rated vending, and a food-truck row. Every component below names real products and 2025-2026 prices from the research notes, and says where the hot, dusty, well-and-septic site changes the usual answer.</p>
+    <div class="flag"><strong>Three things the site forces.</strong> No bare dirt anywhere (Valley Fever lives in the soil and digging dogs are at higher risk). Dog poop and dog-wash water stay out of the septic system (regulators and septic designers say so). Shade is structural, not decorative, because turf hits 120 to 180°F in the sun and the yards will close midday in July and August.</div>
+  </div>
+</header>
+
+<section id="plan">
+  <div class="wrap">
+    <div class="eyebrow">1 · Site plan</div>
+    <h2>Four and a third acres, 500 by 380 feet, drawn to scale</h2>
+    <div class="answer"><p>Yards in the back away from the road, hub in the middle, cars and trucks along the frontage. Everything a dog touches is turf or paving. The well sits 310 feet from the leach field. The food trucks park within 200 feet of the restroom, which Kern County requires. Numbers on the plan match the component sections below.</p></div>
+    <div class="plan">
+      <svg viewBox="0 0 1000 800" role="img" aria-label="Site plan of the proposed dog park: two fenced yards at the top, a central hub with entry pavilion, restroom, dog wash and shade pavilion, a food truck row on the right, parking and an RV lane along the frontage road at the bottom, with well, water tank, dumpster, stormwater basin and septic leach field placed at the edges.">
+        <!-- parcel -->
+        <rect x="10" y="10" width="980" height="740" fill="var(--bg-2)" stroke="var(--line)" stroke-width="2"/>
+        <!-- frontage road -->
+        <rect x="0" y="755" width="1000" height="45" fill="var(--asphalt)"/>
+        <text x="500" y="783" text-anchor="middle" class="dim">Frontage road to interchange (SR 41 / SR 46 / Tracy Ave)</text>
+        <!-- driveway -->
+        <rect x="455" y="640" width="90" height="118" fill="var(--asphalt)"/>
+        <text x="500" y="735" text-anchor="middle" class="dim">in / out</text>
+        <!-- parking -->
+        <rect x="200" y="565" width="480" height="135" fill="var(--gravel)" stroke="var(--line)"/>
+        <g stroke="var(--fg-2)" stroke-width="0.8" opacity="0.6">
+          <!-- stall lines two rows -->
+          <path d="M200 565 v40 M200 660 v40"/>
+          <g id="stalls">
+            <line x1="218" y1="565" x2="218" y2="605"/><line x1="236" y1="565" x2="236" y2="605"/><line x1="254" y1="565" x2="254" y2="605"/><line x1="272" y1="565" x2="272" y2="605"/><line x1="290" y1="565" x2="290" y2="605"/><line x1="308" y1="565" x2="308" y2="605"/><line x1="326" y1="565" x2="326" y2="605"/><line x1="344" y1="565" x2="344" y2="605"/><line x1="362" y1="565" x2="362" y2="605"/><line x1="380" y1="565" x2="380" y2="605"/><line x1="398" y1="565" x2="398" y2="605"/><line x1="416" y1="565" x2="416" y2="605"/><line x1="434" y1="565" x2="434" y2="605"/><line x1="452" y1="565" x2="452" y2="605"/><line x1="470" y1="565" x2="470" y2="605"/><line x1="488" y1="565" x2="488" y2="605"/><line x1="506" y1="565" x2="506" y2="605"/><line x1="524" y1="565" x2="524" y2="605"/><line x1="542" y1="565" x2="542" y2="605"/><line x1="560" y1="565" x2="560" y2="605"/><line x1="578" y1="565" x2="578" y2="605"/><line x1="596" y1="565" x2="596" y2="605"/><line x1="614" y1="565" x2="614" y2="605"/><line x1="632" y1="565" x2="632" y2="605"/><line x1="650" y1="565" x2="650" y2="605"/><line x1="668" y1="565" x2="668" y2="605"/>
+          </g>
+          <use href="#stalls" y="95"/>
+        </g>
+        <text x="440" y="640" text-anchor="middle">Parking · 52 cars, 2 ADA · compacted gravel</text>
+        <!-- RV lane -->
+        <rect x="40" y="705" width="400" height="40" fill="var(--gravel)" stroke="var(--line)"/>
+        <text x="240" y="730" text-anchor="middle" class="dim">RV / trailer pull-through · 6 spaces · 60 ft each</text>
+        <!-- stormwater basin -->
+        <rect x="40" y="565" width="140" height="130" rx="18" fill="var(--basin)" stroke="var(--line)"/>
+        <text x="110" y="625" text-anchor="middle" class="dim">Stormwater</text>
+        <text x="110" y="639" text-anchor="middle" class="dim">basin</text>
+        <!-- leach field -->
+        <rect x="720" y="580" width="240" height="140" fill="var(--septic)" stroke="var(--line)" stroke-dasharray="5 3"/>
+        <g stroke="var(--fg-2)" stroke-width="1" opacity="0.5"><line x1="735" y1="600" x2="945" y2="600"/><line x1="735" y1="625" x2="945" y2="625"/><line x1="735" y1="650" x2="945" y2="650"/><line x1="735" y1="675" x2="945" y2="675"/><line x1="735" y1="700" x2="945" y2="700"/></g>
+        <text x="840" y="730" text-anchor="middle" class="dim">Septic leach field · 120 × 70 ft · no parking above · 310 ft from well</text>
+
+        <!-- hub -->
+        <!-- well, tank, pump -->
+        <rect x="40" y="380" width="90" height="80" fill="var(--card)" stroke="var(--line)"/>
+        <circle cx="62" cy="402" r="7" fill="var(--water)" stroke="var(--fg-2)"/>
+        <rect x="80" y="392" width="40" height="40" rx="20" fill="var(--water)" stroke="var(--fg-2)"/>
+        <text x="85" y="452" text-anchor="middle" class="dim">Well · 5,000 gal tank · pump</text>
+        <!-- dumpster -->
+        <rect x="40" y="480" width="90" height="60" fill="var(--card)" stroke="var(--line)"/>
+        <rect x="52" y="492" width="30" height="36" fill="var(--roof)"/><rect x="88" y="492" width="30" height="36" fill="var(--roof)"/>
+        <text x="85" y="556" text-anchor="middle" class="dim">Dumpster enclosure · 2 bins</text>
+        <!-- dog wash -->
+        <rect x="235" y="455" width="60" height="70" fill="var(--card)" stroke="var(--line)"/>
+        <rect x="245" y="465" width="40" height="30" fill="var(--water)" opacity="0.6"/>
+        <text x="265" y="515" text-anchor="middle" class="dim">Dog wash</text>
+        <text x="265" y="540" text-anchor="middle" class="dim">hair trap → holding tank</text>
+        <!-- restroom -->
+        <rect x="305" y="450" width="80" height="70" fill="var(--roof)" stroke="var(--fg-2)"/>
+        <text x="345" y="490" text-anchor="middle" fill="var(--accent-ink)" style="fill:#fff">Restroom</text>
+        <text x="345" y="538" text-anchor="middle" class="dim">prefab, 2 unisex + ADA</text>
+        <!-- entry pavilion -->
+        <rect x="400" y="440" width="200" height="100" fill="var(--roof)" opacity="0.35" stroke="var(--fg-2)"/>
+        <rect x="470" y="455" width="60" height="40" fill="var(--card)" stroke="var(--fence)" stroke-width="2"/>
+        <text x="500" y="479" text-anchor="middle" class="dim">check-in</text>
+        <text x="500" y="520" text-anchor="middle">Entry pavilion · shade · kiosk · vending wall</text>
+        <!-- shade pavilion seating -->
+        <rect x="620" y="440" width="140" height="100" fill="var(--roof)" opacity="0.35" stroke="var(--fg-2)"/>
+        <g fill="var(--fg-2)" opacity="0.7"><rect x="640" y="460" width="28" height="12"/><rect x="690" y="460" width="28" height="12"/><rect x="640" y="500" width="28" height="12"/><rect x="690" y="500" width="28" height="12"/></g>
+        <text x="690" y="560" text-anchor="middle">Seating pavilion · misters</text>
+        <!-- food truck row -->
+        <rect x="790" y="340" width="170" height="220" fill="var(--gravel)" stroke="var(--line)"/>
+        <g fill="var(--roof-2)">
+          <rect x="905" y="352" width="44" height="18" rx="3"/><rect x="905" y="392" width="44" height="18" rx="3"/><rect x="905" y="432" width="44" height="18" rx="3"/><rect x="905" y="472" width="44" height="18" rx="3"/><rect x="905" y="512" width="44" height="18" rx="3"/>
+        </g>
+        <g fill="var(--accent)"><circle cx="898" cy="361" r="2.5"/><circle cx="898" cy="401" r="2.5"/><circle cx="898" cy="441" r="2.5"/><circle cx="898" cy="481" r="2.5"/><circle cx="898" cy="521" r="2.5"/></g>
+        <rect x="800" y="350" width="80" height="190" fill="var(--roof)" opacity="0.3"/>
+        <text x="875" y="548" text-anchor="middle" class="dim">Food trucks · 5 pads · 50A pedestals · patio</text>
+        <!-- 200 ft radius note -->
+        <line x1="385" y1="485" x2="790" y2="485" stroke="var(--fg-2)" stroke-dasharray="3 4" stroke-width="1"/>
+        <text x="700" y="480" text-anchor="middle" class="dim">≤ 200 ft restroom to trucks</text>
+
+        <!-- walkway hub to yards -->
+        <rect x="486" y="350" width="28" height="90" fill="var(--dg)"/>
+        <rect x="826" y="350" width="28" height="90" fill="var(--dg)"/>
+        <rect x="486" y="420" width="368" height="20" fill="var(--dg)"/>
+        <!-- yards -->
+        <rect x="40" y="40" width="560" height="280" fill="var(--turf)"/>
+        <rect x="40" y="40" width="280" height="280" fill="var(--turf-2)" opacity="0.6"/>
+        <text x="180" y="62" text-anchor="middle" class="dim">half A (open)</text>
+        <text x="460" y="62" text-anchor="middle" class="dim">half B (resting)</text>
+        <line x1="320" y1="40" x2="320" y2="320" class="fence-light"/>
+        <rect x="40" y="40" width="560" height="280" class="fence"/>
+        <text x="320" y="178" text-anchor="middle" style="font-family:var(--display);font-weight:700;font-size:14px">LARGE-DOG YARD</text>
+        <text x="320" y="194" text-anchor="middle" class="dim">280 × 140 ft · 39,200 sq ft · 0.9 acre</text>
+        <!-- time-out pen -->
+        <rect x="620" y="40" width="60" height="100" fill="var(--turf)"/>
+        <rect x="620" y="40" width="60" height="100" class="fence"/>
+        <text x="650" y="86" text-anchor="middle" class="dim">Time-out</text>
+        <text x="650" y="99" text-anchor="middle" class="dim">pen 30×50</text>
+        <!-- small yard -->
+        <rect x="700" y="40" width="260" height="280" fill="var(--turf)"/>
+        <rect x="700" y="40" width="260" height="280" class="fence"/>
+        <text x="830" y="178" text-anchor="middle" style="font-family:var(--display);font-weight:700;font-size:14px">SMALL-DOG YARD</text>
+        <text x="830" y="194" text-anchor="middle" class="dim">130 × 140 ft · 18,200 sq ft · 0.42 acre</text>
+        <!-- shade canopies -->
+        <g fill="var(--roof)" opacity="0.55" stroke="var(--fg-2)" stroke-width="1">
+          <rect x="90" y="90" width="60" height="60"/><rect x="200" y="200" width="60" height="60"/><rect x="380" y="90" width="60" height="60"/><rect x="500" y="220" width="60" height="60"/>
+          <rect x="760" y="90" width="60" height="60"/><rect x="860" y="220" width="60" height="60"/>
+        </g>
+        <!-- misting lines under canopies -->
+        <g class="pipe"><path d="M95 95 h50 M95 150 h50 M205 205 h50 M385 95 h50 M505 225 h50 M765 95 h50 M865 225 h50"/></g>
+        <!-- fountains -->
+        <g fill="var(--water)" stroke="var(--fg-2)"><circle cx="165" cy="285" r="6"/><circle cx="470" cy="285" r="6"/><circle cx="730" cy="285" r="6"/></g>
+        <!-- cooling pools -->
+        <g fill="var(--water)" stroke="var(--fg-2)"><ellipse cx="300" cy="100" rx="16" ry="10"/><ellipse cx="930" cy="110" rx="12" ry="8"/></g>
+        <!-- waste stations: small squares on inside perimeter -->
+        <g class="ws">
+          <rect x="52" y="52" width="6" height="6"/><rect x="190" y="52" width="6" height="6"/><rect x="330" y="52" width="6" height="6"/><rect x="470" y="52" width="6" height="6"/><rect x="586" y="52" width="6" height="6"/>
+          <rect x="52" y="302" width="6" height="6"/><rect x="190" y="302" width="6" height="6"/><rect x="330" y="302" width="6" height="6"/><rect x="586" y="302" width="6" height="6"/>
+          <rect x="52" y="178" width="6" height="6"/><rect x="586" y="178" width="6" height="6"/>
+          <rect x="712" y="52" width="6" height="6"/><rect x="946" y="52" width="6" height="6"/><rect x="712" y="302" width="6" height="6"/><rect x="946" y="302" width="6" height="6"/><rect x="830" y="52" width="6" height="6"/>
+        </g>
+        <!-- light poles -->
+        <g class="lp"><circle cx="45" cy="45" r="4"/><circle cx="595" cy="45" r="4"/><circle cx="45" cy="315" r="4"/><circle cx="595" cy="315" r="4"/><circle cx="320" cy="45" r="4"/><circle cx="705" cy="45" r="4"/><circle cx="955" cy="45" r="4"/><circle cx="705" cy="315" r="4"/><circle cx="955" cy="315" r="4"/><circle cx="205" cy="560" r="4"/><circle cx="675" cy="560" r="4"/></g>
+        <!-- airlocks -->
+        <rect x="480" y="320" width="40" height="30" fill="var(--dg)" class="fence"/>
+        <rect x="820" y="320" width="40" height="30" fill="var(--dg)" class="fence"/>
+        <text x="500" y="368" text-anchor="middle" class="dim">airlock 20×15</text>
+        <text x="840" y="368" text-anchor="middle" class="dim">airlock 20×15</text>
+        <!-- outer fence around whole dog zone -->
+        <path d="M40 320 H480 M520 320 H820 M860 320 H960" class="fence"/>
+        <!-- water main -->
+        <g class="pipe"><path d="M100 460 V380 M130 420 H165 V285 M130 420 H265 V455 M265 420 H470 V285 M470 420 H730 V285"/></g>
+        <!-- scale bar -->
+        <g stroke="var(--fg)" stroke-width="2"><line x1="40" y1="30" x2="240" y2="30"/><line x1="40" y1="25" x2="40" y2="35"/><line x1="240" y1="25" x2="240" y2="35"/></g>
+        <text x="140" y="22" text-anchor="middle" class="dim">100 ft</text>
+        <text x="975" y="30" text-anchor="end" class="dim">N ↑</text>
+
+        <!-- numbered callouts -->
+        <g class="num">
+          <g transform="translate(500,470)"><circle r="9"/><text y="4" text-anchor="middle">1</text></g>
+          <g transform="translate(600,320)"><circle r="9"/><text y="4" text-anchor="middle">2</text></g>
+          <g transform="translate(320,120)"><circle r="9"/><text y="4" text-anchor="middle">3</text></g>
+          <g transform="translate(120,120)"><circle r="9"/><text y="4" text-anchor="middle">4</text></g>
+          <g transform="translate(165,265)"><circle r="9"/><text y="4" text-anchor="middle">5</text></g>
+          <g transform="translate(265,470)"><circle r="9"/><text y="4" text-anchor="middle">6</text></g>
+          <g transform="translate(590,165)"><circle r="9"/><text y="4" text-anchor="middle">7</text></g>
+          <g transform="translate(85,520)"><circle r="9"/><text y="4" text-anchor="middle">8</text></g>
+          <g transform="translate(345,470)"><circle r="9"/><text y="4" text-anchor="middle">9</text></g>
+          <g transform="translate(840,560)"><circle r="9"/><text y="4" text-anchor="middle">10</text></g>
+          <g transform="translate(85,395)"><circle r="9"/><text y="4" text-anchor="middle">11</text></g>
+          <g transform="translate(875,345)"><circle r="9"/><text y="4" text-anchor="middle">12</text></g>
+          <g transform="translate(575,470)"><circle r="9"/><text y="4" text-anchor="middle">13</text></g>
+          <g transform="translate(650,110)"><circle r="9"/><text y="4" text-anchor="middle">14</text></g>
+        </g>
+      </svg>
+      <div class="legend">
+        <div><b>1</b><span>Entry pavilion with staffed double-gate check-in, tap-to-pay kiosk and vending wall (see Pay gate)</span></div>
+        <div><b>2</b><span>Airlock vestibules into each yard, 20 × 15 ft, self-closing gates</span></div>
+        <div><b>3</b><span>Large yard split into two halves on rotation so turf can rest (see Surface)</span></div>
+        <div><b>4</b><span>Shade canopies, 30 × 30 ft, with misting lines; six total plus the two pavilions</span></div>
+        <div><b>5</b><span>Dog and human drinking fountains, one per yard plus the hub</span></div>
+        <div><b>6</b><span>Self-serve dog wash with hair trap and separate holding tank</span></div>
+        <div><b>7</b><span>Bag stations and receptacles every 100 ft on the inside of the fence (small squares)</span></div>
+        <div><b>8</b><span>Dumpster enclosure for bagged waste, hauled as ordinary trash</span></div>
+        <div><b>9</b><span>Prefab restroom on septic; the leach field is at the far corner</span></div>
+        <div><b>10</b><span>Septic leach field, kept clear of parking and 310 ft from the well</span></div>
+        <div><b>11</b><span>Well, 5,000-gallon storage tank and booster pump (or district water meter if the host has it)</span></div>
+        <div><b>12</b><span>Food-truck row with five 50-amp pedestals, all within 200 ft of the restroom</span></div>
+        <div><b>13</b><span>Seating pavilion between the gate and the trucks, the only place people linger</span></div>
+        <div><b>14</b><span>Time-out pen for a reactive dog, 30 × 50 ft, its own gate</span></div>
+      </div>
+      <div class="swatches">
+        <span><i style="background:var(--turf)"></i>pet turf or irrigated Bermuda</span>
+        <span><i style="background:var(--dg)"></i>stabilized decomposed granite path</span>
+        <span><i style="background:var(--gravel)"></i>compacted gravel</span>
+        <span><i style="background:var(--roof)"></i>roof or shade canopy</span>
+        <span><i style="background:var(--water)"></i>water</span>
+        <span><i style="background:var(--septic)"></i>leach field</span>
+        <span><i style="background:var(--fence);display:inline-block;height:3px;width:14px;border:0;border-radius:0"></i>6 ft fence</span>
+      </div>
+    </div>
+    <p class="caption">Scale is 2 drawing units per foot. Drive aisles are 24 ft, stalls 9 × 18 ft. The hub sits between the yards and the parking so no dog crosses a driving lane off leash. Light poles are at every fence corner and at the parking lot edges for dawn and dusk hours. Total fenced perimeter is about 1,900 linear feet including the pen and airlocks.</p>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="wrap">
+    <div class="eyebrow">2 · How a visit works</div>
+    <h2>Four minutes from the off-ramp to off-leash</h2>
+    <div class="flow">
+      <div class="st"><strong>Pull in</strong>Blue FOOD logo sign on I-5 (the food trucks earn it). Gravel lot, RV lane for trailers, dogs stay leashed to the pavilion.</div>
+      <div class="st"><strong>Scan or tap</strong>Repeat visitors scan the QR from the app or wallet pass. First-timers tap a card at the kiosk, sign the waiver on their phone, upload or photograph vaccine records. Under a minute.</div>
+      <div class="st"><strong>Attendant eyeballs the dog</strong>One person at the vestibule checks the tag, asks two questions (fixed? any trouble with other dogs?), and points to the right yard or the time-out pen.</div>
+      <div class="st"><strong>Airlock</strong>Outer gate closes before the inner gate opens. Leash off inside the vestibule, not in the yard.</div>
+      <div class="st"><strong>Twenty minutes</strong>Shade, water, misters, a cooling pool. Owner sits under a canopy or walks to the trucks and watches through the fence.</div>
+      <div class="st"><strong>Rinse, bag, go</strong>Dog wash by the hub for muddy or hot dogs. Bags at every station, bins every 100 ft. Vending wall for treats, water and ice on the way back to the car.</div>
+    </div>
+    <p class="caption">Every paid dog park found in the research (Fetch Park, Dog PPL, Bar K, Skiptown, Bark Social) uses this pattern: app or portal registration, uploaded vaccines, signed waiver, and a person at a double-gate vestibule. None runs a fully unattended turnstile, and no insurer was found writing an unattended park. The attendant is a cost, but they are also the thing that makes the insurance work.</p>
+  </div>
+</section>
+
+<section id="gate">
+  <div class="wrap">
+    <div class="eyebrow">3 · Pay gate</div>
+    <h2>A $5 gate that costs about $8,000 to build and $50 a month to run</h2>
+    <div class="cols">
+      <div class="card"><h3><span class="k">1</span>The hardware stack</h3>
+        <ul>
+          <li><strong>Electrified pedestrian gate</strong> in the vestibule with a cloud access controller and QR/NFC reader: about $1,500–$2,000 per door installed, $7–$50 per door per month software (2026).</li>
+          <li><strong>Tap-to-pay kiosk</strong> on a steel post under the canopy. Square Kiosk is $1,999 but is not outdoor-rated, so it lives in a shaded, ventilated enclosure or you use a phone-based Tap to Pay on the attendant's iPad.</li>
+          <li><strong>Membership platform</strong> (BarkPass, Gingr, or similar) issues the QR or PIN, stores vaccine uploads and the signed waiver. Gingr starts around $100–$170 a month; BarkPass pricing is quote-only.</li>
+          <li><strong>Cameras</strong> at the vestibule and over each yard, both for incidents and for the insurer.</li>
+        </ul>
+        <div class="pick"><strong>Pick:</strong> controller plus reader on the inner gate, Tap to Pay on an iPad, one platform for waivers and passes. A full-height QR turnstile ($6,000–$35,000 a lane) is overkill for a park with an attendant present.</div>
+      </div>
+      <div class="card"><h3><span class="k">2</span>The vestibule</h3>
+        <ul>
+          <li>Double-gate airlock, 20 × 15 ft (300 sq ft) at each yard; Wagbar's rule of thumb is 50–75 sq ft minimum, so this is roomy enough for a family with two dogs and a stroller.</li>
+          <li>Both gates self-closing with TruClose hinges ($44–$111 a pair) and a MagnaLatch or LokkLatch ($25–$143). Inner gate holds the electric strike.</li>
+          <li>ADA: 32 in clear opening, lever or push-plate hardware, firm level surface. Pavers or stabilized DG in the vestibule, not turf.</li>
+          <li>Leash hooks, a bench, posted rules, the QR code to re-enter without the attendant.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="k">3</span>Pricing and passes</h3>
+        <ul>
+          <li>$5 per dog per visit, tap and go. Second dog $3. Annual pass $40 as a souvenir for the twice-a-year crowd, not a revenue line.</li>
+          <li>Comparables: Fetch Park $15 day pass, $35 a month, $275 a year; Dog PPL $80–$130 a month tiers. Those are urban daily-use models, which is why the day pass here stays cheap.</li>
+          <li>Free re-entry same day. Truckers with a dog in the cab are the most loyal repeat customers on the corridor; consider a trucker pass.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fence">
+  <div class="wrap">
+    <div class="eyebrow">4 · Fence</div>
+    <h2>Six feet of black chain link, built for wind, with a buried apron</h2>
+    <div class="cols">
+      <div class="card"><h3><span class="k">1</span>Options and 2025-2026 California installed prices</h3>
+        <ul>
+          <li><strong>6 ft galvanized chain link:</strong> $16–$30 per linear foot. Cheapest, sees through, ugly in silver.</li>
+          <li><strong>6 ft black vinyl-coated chain link:</strong> high end of that range. Nearly disappears visually, which matters for the look of the place.</li>
+          <li><strong>No-climb welded wire on steel posts:</strong> $5–$12 per foot material-heavy; fine for interior dividers, less secure as a perimeter.</li>
+          <li><strong>Ornamental steel:</strong> $25–$65 per foot. Looks great, double the price, small dogs can slip bars under 4 in spacing.</li>
+          <li><strong>Modular kennel panels</strong> (Priefert about $23 a foot, Tarter about $30, material only) for the time-out pen so it can be moved.</li>
+        </ul>
+        <div class="pick"><strong>Pick:</strong> black vinyl chain link, 6 ft, about 1,900 linear feet: roughly $45,000–$60,000 installed. Welded-wire divider between the two large-yard halves.</div>
+      </div>
+      <div class="card"><h3><span class="k">2</span>Wind, digging, sight lines</h3>
+        <ul>
+          <li>Valley wind is the structural driver. Chain Link Fence Manufacturers Institute guidance: 10 ft maximum post spacing, 6–8 ft if you add windscreen, about 30 in post embedment in high-wind areas. Do not add privacy screen to the yard fences; it loads the posts and blocks the view owners want.</li>
+          <li>Bottom rail or tension wire plus a 12 in buried mesh apron turned inward so diggers hit wire, not soil. This also keeps dogs off the dirt, which is the Valley Fever point.</li>
+          <li>No horizontal rails on the inside that a climber can use. Top rail only.</li>
+          <li>Separate yards: large, small, time-out pen with its own gate. Sight line from the attendant's post to both airlocks.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="surface">
+  <div class="wrap">
+    <div class="eyebrow">5 · Surface</div>
+    <h2>No bare dirt. Turf where dogs run, pavers where people stand, and a plan for the heat.</h2>
+    <div class="answer"><p>Valley Fever is the reason this section is not a normal cost comparison. The fungus lives in Central Valley soil and gets into the air when soil is disturbed. UC Davis found roughly 40% of 835,000 dog tests positive for exposure and digging dogs at higher risk. California public health advice is to cover bare dirt, wet soil before disturbing it, and pave or plant graded areas quickly. So loose decomposed granite, pea gravel and wood fiber, the cheap standard dog-park surfaces, are out of the yards here.</p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Surface</th><th class="n">Installed, per sq ft</th><th>Heat</th><th>Dust / Valley Fever</th><th>Water</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>K9Grass (ForeverLawn), flow-through backing, antimicrobial infill</td><td class="n">$15–$25</td><td>Bad: 120–180°F in sun; needs shade and misting</td><td>Good: sealed over a 3–4 in angular stone base</td><td>Rinse only; drains 3,000 in/hr</td><td>Small yard, airlocks, hub edges</td></tr>
+        <tr><td>Generic pet turf with ZeoFill or Envirofill</td><td class="n">$8–$17</td><td>Bad, same</td><td>Good</td><td>Rinse only</td><td>Budget alternative for the same zones</td></tr>
+        <tr><td>Hybrid Bermuda sod, irrigated, in two rotating halves</td><td class="n">$2–$4 plus irrigation</td><td>Best: real grass stays cool</td><td>Good while healthy; bare patches are the risk, hence rotation</td><td>Significant in summer; needs the well or district water</td><td>Large yard</td></tr>
+        <tr><td>Stabilized decomposed granite</td><td class="n">$6–$15</td><td>Warm</td><td>Fair: binder holds dust down, still wears</td><td>None</td><td>Paths and vestibules only</td></tr>
+        <tr><td>Loose DG, pea gravel, engineered wood fiber</td><td class="n">$2–$5</td><td>Fine</td><td>Poor: dust, digging, tracked everywhere</td><td>None</td><td>Not in the yards</td></tr>
+        <tr><td>Pavers or concrete</td><td class="n">$10–$20</td><td>Hot</td><td>Good</td><td>None</td><td>Pavilion floors, wash pad, kiosk</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cols">
+      <div class="card"><h3><span class="k">1</span>The hybrid layout</h3>
+        <ul>
+          <li><strong>Small yard (18,200 sq ft) in pet turf</strong> over a sealed stone base: $150,000–$300,000. Small dogs are the ones that overheat and the ones owners fuss over; this is the premium room.</li>
+          <li><strong>Large yard (39,200 sq ft) in hybrid Bermuda</strong>, divided into two 140 × 140 ft halves. One half is open, the other rests and recovers. Swap weekly. Sod plus irrigation about $100,000–$160,000.</li>
+          <li><strong>Turf pads under each large-yard canopy</strong> (4 × 900 sq ft) so there is always a clean cool surface under the shade even when grass is tired: about $40,000.</li>
+          <li><strong>Stabilized DG paths</strong> from the hub to the airlocks and pavers in the vestibules and around fountains, where paws and water would turn grass to mud.</li>
+        </ul>
+        <div class="pick"><strong>Why not all turf:</strong> 57,000 sq ft of pet turf is $460,000–$1.4M and sits at 150°F in July. <strong>Why not all grass:</strong> 400 dogs a day on one lawn wears it to dirt in a summer, and dirt is the one thing the site cannot have.</div>
+      </div>
+      <div class="card"><h3><span class="k">2</span>Heat rules</h3>
+        <ul>
+          <li>Phoenix closes turf dog parks seasonally and bans dogs on trails above 100°F. Plan on the same: yards close roughly 1 to 5 pm from June through September, with the shaded, misted hub and the wash station open.</li>
+          <li>Open at dawn and run to 10 pm with lighting in summer. The traffic is there; the Grapevine fills up at night on holidays.</li>
+          <li>Misting lines under every canopy (0.5–3 gallons per hour per nozzle), two cooling pools, and a surface thermometer at the gate so the attendant can call it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="water">
+  <div class="wrap">
+    <div class="eyebrow">6 · Water and plumbing</div>
+    <h2>Three fountains, one wash station, a 5,000-gallon tank, and two things that never touch the septic</h2>
+    <div class="cols">
+      <div class="card"><h3><span class="k">1</span>Supply</h3>
+        <ul>
+          <li>If the host has district water (Kettleman City, Lost Hills town core), one meter and a backflow preventer. Ask the district for a will-serve letter first; Kettleman's supply is tight.</li>
+          <li>If not, a well with pressure tank, a 5,000-gallon storage tank and booster pump: about $6,000–$15,000 for tank and pump installed, plus the well itself ($35–$75 per foot in California). Serving 25 or more people a day for 60 days makes you a small public water system: testing for arsenic and nitrate, a certified operator, annual fees.</li>
+          <li>Daily demand sketch at base volume: fountains and misters 300–600 gallons, wash station 8–13 gallons per wash, Bermuda irrigation 2,000–4,000 gallons in summer. The tank buffers peak afternoons.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="k">2</span>Fixtures</h3>
+        <ul>
+          <li><strong>Fountains:</strong> Most Dependable Fountains 440-PF combined human and pet pedestal $5,400–$9,100; Elkay LK4420DB $7,200–$8,700; Haws 3670 dog bowl only about $2,000. Three units: one per yard, one at the hub. Each on a drained pad so the surround does not turn to mud.</li>
+          <li><strong>Dog wash:</strong> self-serve units run $7,000–$60,000 (Evolution Dog Wash, All Paws). A mid unit with coin or card reader is about $15,000–$25,000 and uses 1.7–2.5 gallons a minute.</li>
+          <li><strong>Hose bibs with quick-connects</strong> every 100 ft inside the fence for the daily rinse, fed by a looped 1 in line.</li>
+          <li><strong>Misting:</strong> $2,000–$3,500 per canopy installed.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="k">3</span>Drainage and what stays out of the septic</h3>
+        <ul>
+          <li><strong>Turf drains through</strong> to the stone base and out to the stormwater basin. Enzyme treatment runs through the same path.</li>
+          <li><strong>Dog-wash water does not go to septic.</strong> Hair, soap and waste load clog a leach field. Route it through a hair trap to a sealed holding tank that is pumped out, or to a small dedicated treatment unit. Budget $5,000–$12,000 for trap and tank.</li>
+          <li><strong>Dog poop does not go to septic either.</strong> Regulators treat it as a Class V discharge and septic designers say no. It is bagged and hauled as trash (see Poop).</li>
+          <li>Restroom only on the septic: about 600–1,200 gallons a day, which keeps a 5-acre site under Kern's referral threshold.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="poop">
+  <div class="wrap">
+    <div class="eyebrow">7 · Poop</div>
+    <h2>Four hundred dogs a day is about 300 pounds of waste. It gets bagged, binned and hauled.</h2>
+    <div class="answer"><p>There is no clever machine for this at scale. In-ground digesters like the Doggie Dooley are rated for two large dogs and fail in clay soil. No California composter accepting pet waste was found. Flushing to septic is a no. What every commercial park actually does is dense bag stations, a staff sweep on a schedule, enzyme treatment on turf, and a dumpster.</p></div>
+    <div class="cols">
+      <div class="card"><h3><span class="k">1</span>Stations and supplies</h3>
+        <ul>
+          <li>16 bag-dispenser and receptacle stations (DOGIPOT or equivalent, $190–$480 each): one every 100 ft on the inside of the fence, at each airlock, at the wash and at the pavilion. About $5,000.</li>
+          <li>Bulk bags at $22–$25 per 1,000. At 440 dogs a day and 1.5 bags per dog, that is about 240,000 bags a year, roughly $6,000.</li>
+          <li>Two commercial dumpsters in the enclosure by the hub, weekly pickup, bagged pet waste goes in as ordinary municipal solid waste. $90–$400 a month in this area.</li>
+          <li>Pooper-scooper carts, a wheeled bin, and a backpack sprayer per yard.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="k">2</span>The daily routine</h3>
+        <ul>
+          <li><strong>Hourly:</strong> yard attendant walks the open half with a scooper cart; owners bag their own, the attendant catches the misses. The dog-bar sector runs about one yard staffer per 30–40 dogs present.</li>
+          <li><strong>Midday closure (summer):</strong> hose-down of turf, enzymatic cleaner (Wysiwash, Simple Green D Pro 5, or a kennel enzyme product) on turf and pavers, empty the stations, swap the rotating grass half if due.</li>
+          <li><strong>Close:</strong> full sweep of both yards and the pen, bins to dumpster, wash pad hosed, fountains wiped.</li>
+          <li><strong>Weekly:</strong> turf brushed, infill topped where thin, grass half mowed and irrigated, dumpster pickup.</li>
+        </ul>
+        <div class="pick"><strong>Labor:</strong> roughly 2.5 to 3 hours of cleaning a day in the off season and 5 to 6 in summer, inside the attendant and yard-staff hours already in the operating budget.</div>
+      </div>
+      <div class="card"><h3><span class="k">3</span>Design details that cut the work</h3>
+        <ul>
+          <li>Rotating grass halves: poop is far easier to find and remove on short healthy grass than on worn dirt, and the resting half gets a full enzyme and rest cycle.</li>
+          <li>Turf under the canopies where dogs congregate: the highest-traffic 3,600 sq ft is also the easiest to hose.</li>
+          <li>Stations face the path, not the fence, so owners see them. Signage: "Bags are free. Fines are not."</li>
+          <li>Fountains on drained pads with a hose bib beside each, since wet grass around a fountain is the first spot to fail.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shade">
+  <div class="wrap">
+    <div class="eyebrow">8 · Shade, cooling, power and light</div>
+    <h2>Six canopies, two pavilions, solar poles, and a plan for the PG&amp;E wait</h2>
+    <div class="cols">
+      <div class="card"><h3><span class="k">1</span>Shade</h3>
+        <ul>
+          <li>Six 30 × 30 ft hip-roof fabric shade structures in the yards (Landscape Structures lists a 30 × 30 hip at $15,000–$20,000; dealer hexagon hips from about $8,500 base). Commercial fabric shade runs $18–$50 per sq ft installed depending on wind rating and footings. Six canopies: $90,000–$140,000.</li>
+          <li>Entry pavilion (200 × 100 ft footprint, roughly 4,000 sq ft of canopy over the check-in, kiosk, vending wall and wash) and seating pavilion (1,400 sq ft): $60,000–$150,000 as fabric, more as steel roof. Steel roof over the kiosk and vending at minimum.</li>
+          <li>Wind-rated to the valley: 90 mph design, engineered footings. Fabric comes down in winter if the vendor requires it.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="k">2</span>Cooling</h3>
+        <ul>
+          <li>Misting lines under every canopy, about $2,000–$3,500 per canopy installed, on a thermostat so they run above 90°F.</li>
+          <li>Two cooling pools (One Dog One Bone Bone Pool $639, misting version $1,039) on paver pads with a drain.</li>
+          <li>Surface thermometer at each airlock and a posted closure rule.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="k">3</span>Power and light</h3>
+        <ul>
+          <li>If the host has a service, a sub-panel and trenching to the hub: $15,000–$40,000. If not, a PG&amp;E line extension averages 182 days and can take 357, so plan to open on solar.</li>
+          <li>Eleven solar LED poles at yard corners and the parking edge ($3,800–$6,200 per pole fully installed for wired; solar poles with 1,500–3,000 lumen fixtures land in the same range without the trenching). Target 1–2 foot-candles on paths. About $40,000–$65,000.</li>
+          <li>Five 50-amp pedestals for the trucks ($4,000–$12,500 each installed) are the biggest electrical load; a solar-and-battery hub cannot carry them, so trucks run generators until grid power arrives.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="vending">
+  <div class="wrap">
+    <div class="eyebrow">9 · Vending</div>
+    <h2>Treats, bowls, leashes, water and ice from machines that can live outside</h2>
+    <div class="cols">
+      <div class="card"><h3><span class="k">1</span>Machines</h3>
+        <ul>
+          <li><strong>Outdoor-rated snack and bottle machine:</strong> AMS Outsider is the main US line built for outdoor use, about $3,950 base to $9,255 with a Cantaloupe cashless reader. Stock it with dog treats, collapsible bowls, leashes, poop bag rolls, wipes, plus human drinks.</li>
+          <li><strong>Dedicated pet vending machine:</strong> about $5,980 (new). Novelty value is real; photos of it get shared.</li>
+          <li><strong>Bagged ice and water:</strong> Leer outdoor ice merchandiser $8,800–$10,400; a combined ice-and-filtered-water vending unit (Everest, Ice House America type) $20,000–$50,000. Ice sells to coolers and to dogs' water bowls in July.</li>
+          <li>Cashless readers (Cantaloupe, Nayax) about $18–$20 a month each plus processing.</li>
+        </ul>
+        <div class="pick"><strong>Pick:</strong> two Outsiders (one pet, one human) under the entry pavilion roof plus a Leer ice box by the parking edge: about $18,000–$28,000. Precedents exist at Dallas's Bark Park Central and at Las Vegas airport; no I-5 rest stop has pet vending today.</div>
+      </div>
+      <div class="card"><h3><span class="k">2</span>Placement</h3>
+        <ul>
+          <li>Under a hard roof, on a concrete pad, facing away from afternoon sun, with power from the hub panel (vending needs grid or a sizable battery; it is the first thing that moves off generator).</li>
+          <li>On the path between the airlocks and the parking so every exit passes it.</li>
+          <li>Cameras cover it. Restocking rides on the same supply run as bags and enzyme.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <div class="eyebrow">10 · Rules, staffing, insurance</div>
+    <h2>The attendant is the insurance policy</h2>
+    <div class="cols">
+      <div class="card"><h3><span class="k">1</span>Entry rules (industry standard)</h3>
+        <ul>
+          <li>Rabies, DHPP and Bordetella required, Leptospirosis recommended; uploaded once, checked at the gate.</li>
+          <li>Digital waiver and release signed by the handler; one handler per two dogs; dogs over 6 months fixed in the large yard (common at dog bars); no food in the yards; no unattended dogs; no prong or shock collars.</li>
+          <li>Posted at the kiosk, in the vestibule and in the app.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="k">2</span>Staffing</h3>
+        <ul>
+          <li>Dog bars run about 1 staffer per 30–40 dogs present; daycare standards are 1 per 10–15. A roadside park with 20-minute visits is closer to the dog-bar end.</li>
+          <li>Minimum crew: one at the gate, one in the yards, from dawn to late evening, two shifts, 7 days. Add a third in the summer evening peak and on holiday weekends.</li>
+          <li>Every staffer trained to break up a fight (hose, air horn, slip leads at every station), and to spot heat stress.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><span class="k">3</span>Liability</h3>
+        <ul>
+          <li>Standard general liability excludes animal incidents. The dog-bar insurance program runs $8,000–$20,000 a year with a $3,000–$12,000 animal-liability endorsement; a no-alcohol outdoor park should sit at the low end.</li>
+          <li>No carrier was found writing an unattended park, which is the second reason the gate is staffed.</li>
+          <li>Emergency plan posted: nearest 24-hour emergency vet to the Kern County stretch is VCA Bakersfield, 8610 Harris Rd. Add the Hanford or Visalia option for Kettleman City.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bom">
+  <div class="wrap">
+    <div class="eyebrow">11 · Cost to build the leased version</div>
+    <h2>About $500,000 to $950,000 if the host brings the land, parking, power and water</h2>
+    <div class="answer"><p>This is the build-only bill of materials for the plan above on a leased pad where the landowner already has a driveway, parking, grid power and a water meter nearby. Lines marked "host" drop out when the host provides them. If you have to drill, build the lot and bring in PG&amp;E yourself, add the site-work lines and you are back near the $1.0M construction figure in the feasibility study.</p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Item</th><th class="n">Low</th><th class="n">High</th><th>Basis</th></tr></thead>
+      <tbody>
+        <tr><td>Fence: 1,900 LF black vinyl chain link, 2 airlocks, pen, dig apron, divider</td><td class="n">$45,000</td><td class="n">$75,000</td><td>$16–$30/LF installed, CA 2025-26; hardware extra</td></tr>
+        <tr><td>Surfaces: small yard pet turf, large yard Bermuda in two halves, turf pads under canopies, DG paths, pavers</td><td class="n">$300,000</td><td class="n">$520,000</td><td>$8–$17/sq ft turf, $2–$4 sod, $6–$15 stabilized DG</td></tr>
+        <tr><td>Shade: six 30×30 canopies, entry and seating pavilions</td><td class="n">$150,000</td><td class="n">$290,000</td><td>$18–$50/sq ft commercial fabric shade</td></tr>
+        <tr><td>Water: 3 fountains, wash station with trap and holding tank, misting on 8 canopies, hose loop, 2 pools</td><td class="n">$55,000</td><td class="n">$110,000</td><td>Fountains $2,000–$9,100; wash $7,000–$60,000; misting $2,000–$3,500 per canopy</td></tr>
+        <tr><td>Pay gate: controller and reader, iPad Tap to Pay, software year one, cameras, signage</td><td class="n">$8,000</td><td class="n">$20,000</td><td>$1,500–$2,000 per door; $7–$50 per door per month</td></tr>
+        <tr><td>Poop: 16 stations, carts, sprayers, dumpster enclosure</td><td class="n">$10,000</td><td class="n">$16,000</td><td>Stations $190–$480 each</td></tr>
+        <tr><td>Vending: 2 outdoor machines, 1 ice merchandiser, readers</td><td class="n">$18,000</td><td class="n">$28,000</td><td>AMS Outsider $3,950–$9,255; Leer $8,800–$10,400</td></tr>
+        <tr><td>Lighting: 11 solar LED poles</td><td class="n">$40,000</td><td class="n">$65,000</td><td>$3,800–$6,200 per pole installed equivalent</td></tr>
+        <tr><td>Electrical: sub-panel, trenching to hub, 5 truck pedestals</td><td class="n">$35,000</td><td class="n">$90,000</td><td>Pedestals $4,000–$12,500 each installed</td></tr>
+        <tr class="total"><td>Build on a serviced leased pad</td><td class="n">~$660,000</td><td class="n">~$1,210,000</td><td></td></tr>
+        <tr><td>Phase 1 only: fence, small-yard turf, Bermuda large yard, 4 canopies, fountains, gate, stations, lighting</td><td class="n">~$500,000</td><td class="n">~$950,000</td><td>Defer wash, pavilion fabric, vending, truck pedestals until the stop count is real</td></tr>
+        <tr><td><em>Host provides or you add:</em> restroom (prefab $90,000–$250,000 or trailer rental $1,500–$3,500/mo), septic ($30,000–$120,000), well and tank ($25,000–$95,000), gravel lot and driveway ($40,000–$120,000), PG&amp;E extension ($40,000–$250,000)</td><td class="n">$225,000</td><td class="n">$835,000</td><td>Only on raw land; this is what the lease is meant to avoid</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">All unit prices are 2025-2026 cost-guide and retailer figures from the technical research notes, not bids. Vendor sites were blocked during research, so manufacturer list prices (DOGIPOT, Evolution Dog Wash, ForeverLawn, USA Shade, BarkPass, Gingr) need a quote request. Items to quote first: turf per square foot delivered to Kings or Kern County, shade structures with wind engineering, and the fence.</p>
+  </div>
+</section>
+
+<section id="renders">
+  <div class="wrap">
+    <div class="eyebrow">12 · Concept renders</div>
+    <h2>What it would look like</h2>
+    <p style="margin-top:0.75rem">Two AI concept renders generated from the design above through your Canva account. They are mood, not drawings: the site plan is the thing to hold the engineers to.</p>
+    <div class="renders" id="renders-grid">
+      <figure><img src="renders/aerial.png" alt="AI concept render, aerial view: two turf yards under shade canopies, a central pavilion, a food-truck row and a parking lot beside the freeway with orchards beyond" width="198" height="112"><figcaption>Aerial view at golden hour. Preview size; <a href="https://www.canva.com/M/MAHchvGswxM">open the full-size image in Canva</a>.</figcaption></figure>
+      <figure><img src="renders/entrance.png" alt="AI concept render, eye level: the shaded entry pavilion with a DOG STOP $5 sign, a double-gate airlock, a tap-to-pay kiosk and a vending machine, with a person walking a dog in" width="200" height="133"><figcaption>The pay-gate entrance. Preview size; <a href="https://www.canva.com/M/MAHchljxv8o">open the full-size image in Canva</a>.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><p>Design package built from the research notes in <code>research_notes/I5 dog park landowners and design/</code>. The companion landowner call sheet is a separate page linked in the nav. Everything here assumes the site conditions in the feasibility study: Kings or Kern County, 100°F summers, high dust, well or district water, septic.</p></div></footer>
+
+<script>
+(function () {
+  var links = document.querySelectorAll('.nav a[href^="#"]');
+  var secs = Array.prototype.map.call(links, function (a) { return document.querySelector(a.getAttribute('href')); });
+  function onScroll() {
+    var y = window.scrollY + 120, cur = -1;
+    secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+})();
+</script>
