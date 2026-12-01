@@ -1,0 +1,646 @@
+<title>I-5 Dog Park Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a single long scroll with a sticky section rail; highway-sign blue as the one accent on sun-bleached valley neutrals. */
+:root {
+  --bg: #f6f3ec;
+  --bg-2: #ecE8de;
+  --fg: #1d1c18;
+  --fg-2: #5d5a50;
+  --line: #d9d4c7;
+  --accent: #0c5aa6;
+  --accent-ink: #ffffff;
+  --warn-bg: #fff2d6;
+  --warn-fg: #6b4300;
+  --card: #ffffff;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
+  --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171b; --bg-2: #1d2026; --fg: #ebe8e0; --fg-2: #a39f93; --line: #30343c;
+    --accent: #4d9bf0; --accent-ink: #0b1a2c; --warn-bg: #3a2c0a; --warn-fg: #ffd98a; --card: #1b1e24;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171b; --bg-2: #1d2026; --fg: #ebe8e0; --fg-2: #a39f93; --line: #30343c;
+  --accent: #4d9bf0; --accent-ink: #0b1a2c; --warn-bg: #3a2c0a; --warn-fg: #ffd98a; --card: #1b1e24;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.5rem; }
+p { max-width: 68ch; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font-family: var(--display); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2); font-weight: 500; }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; gap: 0.25rem; overflow-x: auto; padding-block: 0.6rem; scrollbar-width: none; }
+.nav .wrap::-webkit-scrollbar { display: none; }
+.nav a { flex: 0 0 auto; font-family: var(--display); font-size: 0.85rem; font-weight: 500; color: var(--fg-2); text-decoration: none; padding: 0.35rem 0.7rem; border-radius: 999px; white-space: nowrap; }
+.nav a:hover, .nav a.on { color: var(--fg); background: var(--bg-2); }
+
+/* hero */
+.hero { padding-block: 3rem 2.5rem; border-bottom: 1px solid var(--line); }
+.hero .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.hero p.lead { font-size: 1.1rem; margin-top: 1.25rem; }
+.verdict { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
+.verdict .row { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.75rem; align-items: baseline; }
+.verdict .rank { font-family: var(--display); font-weight: 700; color: var(--accent); font-size: 1.2rem; }
+.verdict .row strong { font-weight: 600; }
+.verdict .row span { color: var(--fg-2); font-size: 0.95rem; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; background: var(--bg-2); }
+.toggle button { font-family: var(--display); font-weight: 500; font-size: 0.85rem; border: 0; background: transparent; color: var(--fg-2); padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.tile .lbl { font-size: 0.8rem; color: var(--fg-2); }
+.tile .num { font-family: var(--display); font-weight: 700; font-size: 1.7rem; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 0.1rem; }
+.tile .sub { font-size: 0.8rem; color: var(--fg-2); }
+.flag { margin-top: 1rem; background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 0.7rem 0.9rem; font-size: 0.9rem; max-width: none; }
+.flag strong { font-weight: 600; }
+
+/* sections */
+section { padding-block: 3rem; border-bottom: 1px solid var(--line); scroll-margin-top: 4rem; }
+section .answer { margin-top: 1rem; padding: 1rem 1.25rem; border-left: 3px solid var(--accent); background: var(--bg-2); border-radius: 0 8px 8px 0; max-width: none; }
+section .answer p { max-width: none; }
+.prose { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.25rem; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1.25rem; }
+.cols > * { min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.25rem; }
+.card h3 { margin-top: 0; }
+.card p, .card li { font-size: 0.95rem; }
+.card ul { margin: 0.6rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+
+.tablewrap { overflow-x: auto; margin-top: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 640px; }
+th, td { text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--display); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.02em; color: var(--fg-2); background: var(--bg-2); }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.total td { font-weight: 600; background: var(--bg-2); }
+td .hl { color: var(--accent); font-weight: 600; }
+.pill { display: inline-block; font-family: var(--display); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); vertical-align: middle; }
+.pill.muted { background: var(--bg-2); color: var(--fg-2); }
+.caption { font-size: 0.82rem; color: var(--fg-2); margin-top: 0.6rem; max-width: none; }
+
+/* charts */
+.chart { margin-top: 1.25rem; }
+.chart svg { width: 100%; height: auto; display: block; font-family: var(--body); }
+.chart text { fill: var(--fg-2); font-size: 12px; }
+.chart text.val { fill: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart .grid line { stroke: var(--line); stroke-width: 1; }
+.chart .axis line { stroke: var(--fg-2); stroke-width: 1; }
+.chart .ref line { stroke: var(--fg-2); stroke-dasharray: 4 4; stroke-width: 1.5; }
+.chart .ref text { fill: var(--fg); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--fg-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 0.8rem; padding: 0.4rem 0.6rem; border-radius: 6px; z-index: 20; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); font-variant-numeric: tabular-nums; }
+
+/* timeline */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.25rem; counter-reset: step; }
+.steps .card { position: relative; }
+.steps .card::before { counter-increment: step; content: counter(step); font-family: var(--display); font-weight: 700; color: var(--accent); display: block; margin-bottom: 0.3rem; }
+.steps .card .dur { font-family: var(--display); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+
+footer { padding-block: 2.5rem 3rem; color: var(--fg-2); font-size: 0.9rem; }
+footer p { max-width: none; }
+
+@media (max-width: 760px) {
+  .hero .grid { grid-template-columns: 1fr; gap: 1.75rem; }
+  .hero { padding-block: 2rem 1.75rem; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile .num { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toggle button, .nav a { transition: background 120ms ease, color 120ms ease; }
+}
+</style>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a href="#where">Where</a>
+    <a href="#land">Land</a>
+    <a href="#build">Build cost</a>
+    <a href="#food">Food stands</a>
+    <a href="#demand">Dogs &amp; revenue</a>
+    <a href="#permits">Permits &amp; timeline</a>
+    <a href="#budget">Total budget</a>
+    <a href="#verify">Verify next</a>
+    <a href="#sources">Sources</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow">Feasibility study · I-5 between LA and SF · December 2026</div>
+      <h1 style="margin-top:0.6rem">A $5 dog park at Kettleman City, if the traffic count holds</h1>
+      <p class="lead">A pay-to-enter roadside dog park with food trucks and a smoothie kiosk, about 2 to 2.5 hours north of Los Angeles. Base case: 4 to 5 acres, roughly $2.6M all in, 20 to 24 months from purchase to opening, about 160,000 dogs a year, and about $1.0M of owner revenue against $200K to $400K of operating cost.</p>
+      <div class="verdict">
+        <div class="row"><div class="rank">1</div><div><strong>Kettleman City, Exit 309 (Kings County)</strong><br><span>The halfway stop. Only existing dog area on the corridor is Bravo Farms' tiny shadeless turf run. Commercially zoned pads are listed now.</span></div></div>
+        <div class="row"><div class="rank">2</div><div><strong>Lost Hills, Exit 278 (Kern County)</strong><br><span>Seven gas stations, thirteen restaurants, zero pet amenities. Land at a third of Kettleman's price, but needs a Kern conditional use permit.</span></div></div>
+        <div class="row"><div class="rank">3</div><div><strong>Buttonwillow, Exit 257 (Kern County)</strong><br><span>Bottom of the drive-time band. Free Caltrans pet lawn next door. Groundwater only.</span></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div class="eyebrow">Scenario</div>
+        <div class="toggle" role="group" aria-label="Scenario">
+          <button type="button" id="sc-low" data-sc="low" aria-pressed="false">Low</button>
+          <button type="button" id="sc-base" data-sc="base" aria-pressed="true">Base</button>
+          <button type="button" id="sc-high" data-sc="high" aria-pressed="false">High</button>
+        </div>
+      </div>
+      <div class="tiles">
+        <div class="tile"><div class="lbl">Dogs per year</div><div class="num" data-k="dogs">~160,000</div><div class="sub" data-k="dogsub">437 a day from 336 cars</div></div>
+        <div class="tile"><div class="lbl">Owner revenue per year</div><div class="num" data-k="rev">$1.02M</div><div class="sub" data-k="revsub">$797K gate + $221K food rent</div></div>
+        <div class="tile"><div class="lbl">Total project budget</div><div class="num" data-k="budget">$2.56M</div><div class="sub" data-k="budsub">Land $750K · build $1.0M · soft $250K</div></div>
+        <div class="tile"><div class="lbl">Purchase to opening</div><div class="num" data-k="time">20–24 mo</div><div class="sub" data-k="timesub">Kern CUP or Kettleman commercial pad</div></div>
+      </div>
+      <div class="flag"><strong>Least-verified input:</strong> the model assumes <span data-k="aadt">40,000</span> vehicles a day on I-5 north of the Hwy 99 split. Caltrans count sites were blocked during research. Each 5,000 vehicles moves gate revenue by about $100K a year.</div>
+    </div>
+  </div>
+</header>
+
+<section id="where">
+  <div class="wrap">
+    <div class="eyebrow">1 · Where</div>
+    <h2>Kettleman City wins on demand, Lost Hills on cost, Buttonwillow on neither</h2>
+    <div class="answer"><p><strong>Recommendation:</strong> Kettleman City first, on an already commercial pad. Lost Hills second as the value play. Buttonwillow third. Harris Ranch at Hwy 198 is about 3 hours out and already a destination of its own.</p></div>
+    <div class="prose">
+      <p>California I-5 exit numbers are mile markers, so the arithmetic is simple: Buttonwillow is Exit 257, Lost Hills Exit 278, Kettleman City Exit 309. Trip sites put Kettleman City at about 165 miles from Los Angeles, and family travel writers call it "exactly halfway" between the Bay Area and LA. Working back, Lost Hills is roughly 134 miles out and Buttonwillow about 113. Inferred free-flow drive times (not measured, since live map tools were blocked) put Lost Hills squarely in the 2 to 2.5 hour band from downtown and Kettleman City in the band from the San Fernando Valley and the Westside.</p>
+      <p>What tips it to Kettleman City is demand evidence. It was called "one of California's busiest highway rest stops" in November 2025 coverage of the Caltrans roundabout project, its commercial strip takes about 40% of the town's water, and Bravo Farms said business was "about double what I thought it would be from day one." Bravo Farms also runs the corridor's only purpose-built dog park, "Bravoland," and reviewers call it very small, artificial turf, no permanent shade, faucets sometimes locked, "probably worth stopping by because it's the only one in that area." That is both the proof of demand and the product gap. Because it is free, a $5 park nearby has to be visibly better: bigger, shaded, cool surface, water that works.</p>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>Kettleman City (Exit 309)</th><th>Lost Hills (Exit 278)</th><th>Buttonwillow (Exit 257)</th></tr></thead>
+      <tbody>
+        <tr><td>County / zoning path</td><td>Kings. CH pads exist (site plan or CUP). AG-40 elsewhere needs a General Plan amendment and rezone.</td><td>Kern. C-2 PD pad next to Love's, otherwise A-zone CUP.</td><td>Kern. CH PD or A-1 carve-outs via CUP.</td></tr>
+        <tr><td>Drive from downtown LA / SF Valley (inferred)</td><td>2h35–3h00 / 2h10–2h30</td><td>2h10–2h30 / 1h45–2h00</td><td>1h55–2h10 / 1h30–1h45</td></tr>
+        <tr><td>Existing dog amenity</td><td>Bravo Farms free turf run (small, no shade)</td><td>None</td><td>Caltrans rest-area pet lawn (recurring closures)</td></tr>
+        <tr><td>Land asking</td><td>1.8 ac pads $500K–$750K; 11.67 ac CH $1.69M</td><td>26.29 ac commercial $1.5M (~$57K/ac)</td><td>64.8 ac $3.24M divisible to 20 ac (~$50K/ac); 12 ac $540K</td></tr>
+        <tr><td>Water</td><td>Treated aqueduct water, but ~310 acre-feet a year and State Water Project dependent. State refused to backstop commercial use in 2021.</td><td>Lost Hills Utility District groundwater, arsenic treatment history</td><td>100% groundwater; interchange parcels likely need their own well</td></tr>
+        <tr><td>Climate</td><td colspan="3">All three: 97–99°F average July highs, 7–8 inches of rain a year, 111°F record at Hanford in August 2024. Kern and Kings have California's highest Valley Fever rates. Shade is mandatory and yards will likely close midday in July and August.</td></tr>
+        <tr><td>Verdict</td><td><span class="pill">Primary</span></td><td><span class="pill muted">Hedge</span></td><td><span class="pill muted">Third</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="land">
+  <div class="wrap">
+    <div class="eyebrow">2 · Land</div>
+    <h2>Four to five acres is the sweet spot, and land runs $250K to $1.7M</h2>
+    <div class="answer"><p><strong>Answer:</strong> 2 acres minimum, 4 to 5 acres comfortable, 8 to 12 if you want truck and RV parking and room to grow. Land cost low $250K, base $750K, high $1.7M.</p></div>
+    <div class="cols">
+      <div class="card"><h3>How the acreage adds up</h3>
+        <ul>
+          <li>Small-dog yard 8,000–10,000 sq ft plus large-dog yard 20,000–30,000 sq ft: 0.65–0.9 acre</li>
+          <li>30–60 cars at 300–350 sq ft per stall: 0.22–0.45 acre</li>
+          <li>Food-truck row for 3–5 trucks with patio and restroom: 0.2–0.35 acre</li>
+          <li>Drive aisles, setbacks, septic leach field, stormwater basin: 0.5–1.5 acres</li>
+        </ul>
+        <p style="margin-top:0.75rem">Built dog bars are smaller than people expect: Bar K Kansas City 2 acres, Mutts Canine Cantina Austin 1.6 acres, Wagbar franchises 1–2 acres. The roadside version needs more for parking and septic.</p>
+      </div>
+      <div class="card"><h3>Price tiers at the interchanges</h3>
+        <ul>
+          <li><strong>$2K–$5K/acre:</strong> open land a mile off the freeway, no services, needs rezoning</li>
+          <li><strong>$20K–$58K/acre:</strong> large ag-zoned frontage with highway-commercial potential</li>
+          <li><strong>$115K–$145K/acre:</strong> entitled, highway-commercial zoned mid-size parcels</li>
+          <li><strong>$275K–$445K/acre:</strong> small pad-ready lots with water, sewer and power</li>
+        </ul>
+        <p style="margin-top:0.75rem">The interchange premium is the price of a buildable site.</p>
+      </div>
+    </div>
+    <h3>Listings found (asking prices)</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Exit</th><th>Parcel</th><th class="n">Acres</th><th class="n">Asking</th><th class="n">$/acre</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Kettleman City</td><td>I-5 &amp; Hwy 41 QSR site</td><td class="n">1.82</td><td class="n">$500,000</td><td class="n">$275K</td><td>Claims water, sewer, power and gas on site. Smallest viable footprint.</td></tr>
+        <tr><td>Kettleman City</td><td>Powers Dr lot</td><td class="n">1.80</td><td class="n">$750,000</td><td class="n">$417K</td><td>Pad-ready.</td></tr>
+        <tr><td>Kettleman City</td><td>"Kettleman Hwy Open Ground," CH zoned</td><td class="n">11.67</td><td class="n">$1,692,150</td><td class="n">$145K</td><td>Pearson Realty. About 1.5 miles south of town. The high-case site.</td></tr>
+        <tr><td>Lost Hills</td><td>Hwy 46 &amp; I-5 commercial lot</td><td class="n">26.29</td><td class="n">$1,499,999</td><td class="n">$57K</td><td>Marketed for retail, fast food or service station. Listed around April 2026.</td></tr>
+        <tr><td>Lost Hills</td><td>C-2 PD site adjacent to Love's</td><td class="n">10.9</td><td class="n">n/a</td><td class="n">—</td><td>Already zoned highway commercial.</td></tr>
+        <tr><td>Buttonwillow</td><td>Tracy Ave, 1,600 ft of I-5 frontage</td><td class="n">64.8</td><td class="n">$3,240,000</td><td class="n">$50K</td><td>Divisible to 20 acres. Listing updated Sept 2, 2026.</td></tr>
+        <tr><td>Buttonwillow</td><td>Hwy 58 fuel/retail parcel</td><td class="n">12</td><td class="n">$540,000</td><td class="n">$45K</td><td>Marketed with new zoning for fuel, retail, hospitality.</td></tr>
+        <tr><td>Buttonwillow</td><td>I-5 &amp; Hageman Rd</td><td class="n">96.5</td><td class="n">$1,930,600</td><td class="n">$20K</td><td>Ag frontage.</td></tr>
+        <tr><td>Utica Ave (Exit 305)</td><td>Jackson Ranch Specific Plan</td><td class="n">414+</td><td class="n">n/a</td><td class="n">—</td><td>2.4M sq ft of highway commercial planned, confirmed not under Williamson Act. Possible ground-lease partner.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Listing sites were blocked during research, so every price here came from search excerpts. Confirm price, status and date with the brokers before relying on any of them.</p>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <div class="eyebrow">3 · Build cost</div>
+    <h2>Construction lands near $1.0M in a frugal base case, swung by surfacing, power and water</h2>
+    <div class="answer"><p><strong>Answer:</strong> hard construction $440K low, about $1.0M frugal base, $2.4M high for a 5-acre site with about 3 fenced acres, a 50-car lot, a prefab flush restroom, well, septic and shade. With design, permits and contingency that is roughly $550K / $1.2–1.6M / $3.3M before land. Operating cost $200K–$400K a year.</p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Line item</th><th class="n">Low</th><th class="n">Base</th><th class="n">High</th><th>What drives it</th></tr></thead>
+      <tbody>
+        <tr><td>Surfacing (3 fenced acres)</td><td class="n">$260K</td><td class="n">$300–500K</td><td class="n">$1.0–2.0M</td><td>Decomposed granite $2–4/sq ft. Pet turf $8–15/sq ft is not viable at scale and runs 35–60°C hotter than grass. Base: stabilized DG plus a 10,000 sq ft shaded turf pad.</td></tr>
+        <tr><td>Power</td><td class="n">$40K</td><td class="n">$100K</td><td class="n">$250K</td><td>PG&amp;E line extension averages 182 days, max 357. Solar plus battery is the bridge or the permanent plan.</td></tr>
+        <tr><td>Well, pump, storage</td><td class="n">$20K</td><td class="n">$40K</td><td class="n">$80K</td><td>$35–75 per foot. Kern subbasin is critically overdrafted, so a new commercial well carries regulatory risk.</td></tr>
+        <tr><td>Septic (600–1,200 gpd restroom)</td><td class="n">$30K</td><td class="n">$60K</td><td class="n">$120K</td><td>Kern Environmental Health permit. Stays under the Regional Board referral threshold on 5 acres.</td></tr>
+        <tr><td>Prefab concrete restroom, delivered</td><td class="n">$90K</td><td class="n">$150K</td><td class="n">$250K</td><td>Guides conflict 5x. Rent an ADA trailer at $1,500–3,500 a month to open earlier.</td></tr>
+        <tr><td>Fencing, 1,900 ft of 6-ft chain link with two airlocks</td><td class="n">$48K</td><td class="n">$86K</td><td class="n">$143K</td><td>$25–75 per linear foot in California.</td></tr>
+        <tr><td>Shade: 4–6 rigid shelters plus sails</td><td class="n">$35K</td><td class="n">$90K</td><td class="n">$200K</td><td>Non-negotiable in this climate.</td></tr>
+        <tr><td>Parking, 50 cars</td><td class="n">$21K</td><td class="n">$60K</td><td class="n">$120K</td><td>Gravel to asphalt.</td></tr>
+        <tr><td>Lighting, 8–12 poles</td><td class="n">$20K</td><td class="n">$50K</td><td class="n">$96K</td><td>A revenue item: summer use shifts to early morning and evening.</td></tr>
+        <tr><td>Dog wash, benches, waste stations, fare gate (allowances)</td><td class="n">$33K</td><td class="n">$70K</td><td class="n">$135K</td><td>Not sourced to quotes.</td></tr>
+        <tr class="total"><td>Hard construction</td><td class="n">~$440K</td><td class="n">~$1.0M</td><td class="n">~$2.4M</td><td>Cost-guide bands, not bids.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cols">
+      <div class="card"><h3>Benchmarks</h3>
+        <ul>
+          <li>Cedar Rapids 10-acre destination dog park: $1.497M bid in 2025 with roads, water, electric, ADA. About $150K an acre at Iowa labor rates.</li>
+          <li>Cathedral City Panorama Dog Park with lawn, lighting, irrigation, shade: $610K.</li>
+          <li>Wagbar franchise unit: $470K–$1.15M total investment.</li>
+          <li>Bar K Oklahoma City and St. Louis: $3–4M each, St. Louis later estimated at $15M. Closed all three locations July 2025.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Operating costs, outdoor-only, no alcohol</h3>
+        <ul>
+          <li>Attendants, 2.5–4 FTE at California minimum wage: $130K–$250K</li>
+          <li>Insurance: $5K–$15K (animal liability alone $3K–$12K; average dog-bite claim $58,545)</li>
+          <li>Surfacing, gravel and dust-control upkeep: $20K–$60K</li>
+          <li>Trash: $90–$400 a month</li>
+          <li><strong>Total $200K–$400K a year</strong>, well under Wagbar's $28K–$42K a month fixed-cost base. That is the point of staying outdoor.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Heat and dust</h3>
+        <p>Phoenix bans dogs on trails above 100°F and closes turf dog parks seasonally. Shelters say misters "can only do so much" above 110°F. Kern has the state's highest Valley Fever incidence, and people within 3 miles of a new well had 12.5% higher risk in the 90 days after drilling. Drill first, grade wet, minimize bare soil, and plan for a midday summer closure.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="food">
+  <div class="wrap">
+    <div class="eyebrow">4 · Food stands</div>
+    <h2>Food trucks cost $75K to $450K to host, and farm labor will not make a $5 smoothie cheap</h2>
+    <div class="answer"><p><strong>Answer:</strong> hosting 4 to 6 food trucks plus a container smoothie kiosk costs $75K low, $200K base, $450K high in owner capital. A $5 to $6 smoothie only works at $1.50 to $2.00 of ingredients with farm-direct seconds. Labor is $96K–$107K a year per single-staffed stand regardless of who you hire. A legal farm stand cannot blend or cut anything.</p></div>
+    <div class="cols">
+      <div class="card"><h3>Host trucks, don't run a kitchen</h3>
+        <ul>
+          <li>Central Valley truck-lot rents: McFarland city park $1,000 a month with utilities; Merced private park $2,200 a month; event norm 10–15% of sales. Five trucks gross the host $60K–$130K a year.</li>
+          <li>Incremental capital on a site that already has restroom, parking and well: pedestals $4K–$12.5K installed each, potable fill, grease and greywater arrangement.</li>
+          <li>Kern rule: a truck may not stay more than one hour unless within 200 feet of an approved restroom and handwash, with a signed authorization from the restroom owner.</li>
+          <li>Every truck must visit an approved commissary daily. Nearest are 45–90 minutes away in Bakersfield or Hanford. Either build a permitted commissary on site or recruit trucks willing to stay.</li>
+          <li>A multi-truck lot in unincorporated Kern almost certainly needs a CUP.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>The smoothie stand meets the health code</h3>
+        <ul>
+          <li>A California farm stand may sell the producer's own products and prepackaged non-hazardous food. "Food preparation is prohibited." Juicing and blending count as preparation.</li>
+          <li>Cottage food caps at $88,878 (Class A) / $177,756 (Class B) in 2026 and covers only shelf-stable items.</li>
+          <li>Compliant structure: a whole-fruit stand plus a separately plan-checked smoothie facility with handwash and three-compartment sinks, approved water and wastewater, and an annual county health permit.</li>
+          <li>Container kiosk shells $7K–$23K, equipment about $35K, so roughly $60K–$120K all in, versus $110K–$200K for a conventional build-out. Plan review runs about 20 working days after payment.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Unit economics at $5 to $6</h3>
+        <ul>
+          <li>Staffed juice bars at $7–$10 carry $2.00–$3.50 of ingredients per cup plus a $0.25–$0.40 cup. Normal smoothie food cost is 35–45%.</li>
+          <li>A $5–$6 cup needs $1.50–$2.00 of ingredients: culls and seconds bought farm-direct and frozen in season. One Exeter packer reported 40,000 lb a week of off-spec fruit going to cattle feed or food banks.</li>
+          <li>The local menu: citrus and carrot Nov–Apr, cherries and stone fruit May–Sep, melon and grapes Jul–Nov, pomegranate Oct–Feb, almond or pistachio milk. Berries and bananas bought in. "Local" fruit comes from Arvin, Delano and Fresno-Tulare packers 40–90 miles away.</li>
+          <li>Model a new stand at 50 / 150 / 300 transactions a day, not at franchise averages of $660K–$980K a year.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Labor is the hard floor</h3>
+        <ul>
+          <li>California minimum wage $16.90 in 2026, $17.40 from January 1, 2027. The $20 fast-food rate applies only to chains with 60+ locations.</li>
+          <li>One register open 10 hours a day, 7 days, needs 90–95 paid hours a week: $96K–$107K a year single coverage, $150K+ with a second person at peak. That is 65–75 transactions a day at $6 just to cover labor.</li>
+          <li>Farm labor is not cheap labor. UC Davis puts newer California farmworkers at $25–$30 an hour fully loaded; the 2025 H-2A floor was $19.97. The real advantage of farm families is seasonal availability and authenticity.</li>
+          <li>A permanent, long-hours food business is the only route to a blue Caltrans FOOD logo sign on I-5. There is no attraction category.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demand">
+  <div class="wrap">
+    <div class="eyebrow">5 · Dogs and revenue</div>
+    <h2>About 160,000 dogs a year in the base case, but the traffic count is the weakest link</h2>
+    <div class="answer"><p><strong>Answer:</strong> roughly 37,000 dogs a year (low), 160,000 (base), 550,000 (high), from 84 / 336 / 1,012 stopping cars a day. At $5 a dog that is $184K / $797K / $2.77M at the gate, plus $37K / $221K / $997K in food-vendor rent at 15% of food gross. The base case clears a $300K operating budget and pays back a $2.4M project in about 3.5 years. The low case does not cover operations.</p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Input, per average day</th><th class="n">Low</th><th class="n">Base</th><th class="n">High</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>I-5 vehicles a day (AADT) <span class="pill">unverified</span></td><td class="n">35,000</td><td class="n">40,000</td><td class="n">45,000</td><td>Kings County 2018 RTP shows 2015 AADT of ~34–36K on segments consistent with I-5. Caltrans 2024 table not reachable.</td></tr>
+        <tr><td>Passenger share (trucks 40% / 30% / 25%)</td><td class="n">60%</td><td class="n">70%</td><td class="n">75%</td><td>EPA: 25–30% trucks at I-5/SR 41. Kern COG: up to 40%.</td></tr>
+        <tr><td>Share of cars carrying a dog</td><td class="n">8%</td><td class="n">12%</td><td class="n">20%</td><td>40–53% of households own a dog; 48% always/often and 24% sometimes bring the dog on road trips (Mazda 2024); AAA 38%.</td></tr>
+        <tr><td>Dog-carrying cars a day</td><td class="n">1,680</td><td class="n">3,360</td><td class="n">6,750</td><td></td></tr>
+        <tr><td>Capture rate</td><td class="n">5%</td><td class="n">10%</td><td class="n">15%</td><td>Minnesota DOT rest-area surveys: 2.6–10% of mainline traffic stops; 12% rural planning value.</td></tr>
+        <tr><td>Stopping cars a day</td><td class="n">84</td><td class="n">336</td><td class="n">1,012</td><td></td></tr>
+        <tr><td>Dogs per stopping car</td><td class="n">1.2</td><td class="n">1.3</td><td class="n">1.5</td><td>AVMA 1.46 dogs per dog-owning household, trimmed.</td></tr>
+        <tr><td>Dogs a day</td><td class="n">101</td><td class="n">437</td><td class="n">1,519</td><td></td></tr>
+        <tr><td>Dogs a year</td><td class="n">~37,000</td><td class="n">~160,000</td><td class="n">~554,000</td><td></td></tr>
+        <tr><td>Gate revenue at $5</td><td class="n">~$184K</td><td class="n">~$797K</td><td class="n">~$2.77M</td><td></td></tr>
+        <tr><td>Food gross ($8 / $12 / $18 per party)</td><td class="n">~$245K</td><td class="n">~$1.47M</td><td class="n">~$6.65M</td><td>Spend per party is an assumption with no source.</td></tr>
+        <tr><td>Owner share of food at 15% rent</td><td class="n">~$37K</td><td class="n">~$221K</td><td class="n">~$997K</td><td></td></tr>
+        <tr class="total"><td>Total owner revenue</td><td class="n">~$221K</td><td class="n">~$1.02M</td><td class="n">~$3.77M</td><td></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Gate revenue against the traffic count, base-case capture</h3>
+    <div class="chart" id="chart-aadt"></div>
+    <p class="caption">Holding every other base input fixed. Dashed lines: a $300K operating budget is covered at 60,000 dogs a year; operations plus a straight 10-year payback on a $2.4M project takes about 108,000 dogs a year, or $540K at the gate. If the Caltrans table shows 25,000 vehicles, which is plausible for the West Side Freeway given about 80,000 combined south of the Hwy 99 split, the base case falls to about 100,000 dogs and $498K.</p>
+
+    <div class="cols">
+      <div class="card"><h3>Pricing and model</h3>
+        <ul>
+          <li>$5 a dog is the right call. Fetch Park charges $10–$15 a day, $30–40 a month or $275 a year. DOG PPL in Santa Monica built 1,800 members at $80–$120 a month with nearly 500 visits a day, but from daily urban users.</li>
+          <li>Membership cannot be the core of a corridor business. An annual pass at $30–$50 is a minor add-on.</li>
+          <li>A free gate monetized by food only wins if the owner runs the food at restaurant margins: a 1.5x capture lift on free entry yields about $330K of vendor rent against about $1.0M of gate plus rent at $5.</li>
+          <li>Collect at a QR-gated entry with waiver and vaccination on file, on software like Gingr at $100–$170 a month. Gate hardware roughly $5K–$20K.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Peaks, not averages</h3>
+        <p>Buc-ee's Warner Robins runs 7,300 cars a day in a normal week and 11,700 in Christmas week, up 60%. AAA projected a record 6.78 million Southern Californians traveling for Thanksgiving 2025. Summer midday heat suppresses weekday use. Size staffing and parking for peaks even though revenue is counted on averages. The high case, about 1,000 stopping cars a day, is one-seventh of a Buc-ee's and needs I-5 FOOD signage and a destination brand.</p>
+      </div>
+      <div class="card"><h3>Cautionary comparables</h3>
+        <ul>
+          <li><strong>Bar K</strong> closed Kansas City, St. Louis and Oklahoma City on July 29, 2025, filed Chapter 7 on August 4, issued no member refunds, and faced a $298K unpaid-rent suit. Building-heavy capex plus membership dependence plus a single point of failure on parking.</li>
+          <li><strong>Wagbar</strong> franchise economics: fixed costs $28K–$42K a month, variable 35–45% of sales, break-even at $35K–$55K of monthly revenue reached 12–18 months after opening, 3–6 months of reserves recommended.</li>
+          <li><strong>Fetch Park's</strong> founder was turned down by more than 80 banks. Plan on equity or an SBA path, not a construction loan.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="permits">
+  <div class="wrap">
+    <div class="eyebrow">6 · Permits and timeline</div>
+    <h2>Permits take 15 to 36 months, and the fast lane is a Kern CUP or a Kettleman commercial pad</h2>
+    <div class="answer"><p><strong>Answer:</strong> 15–24 months from purchase to opening on an A-zoned, non-Williamson-Act parcel in Kern or an existing commercial pad at Kettleman City. 24–36 months if Kings County requires a General Plan amendment and rezone, or a Williamson Act contract must be cancelled. Soft costs roughly $155K low / $250K base / $400K high, before any 12.5%-of-value Williamson Act fee.</p></div>
+
+    <h3>The gates, in order</h3>
+    <div class="steps">
+      <div class="card"><div class="dur">2–3 months</div><strong>Due diligence</strong><p>Title report and Williamson Act check, will-serve letters from the water district, PG&amp;E preliminary estimate, pull the Caltrans traffic table, verify listings with brokers.</p></div>
+      <div class="card"><div class="dur">6–12 months</div><strong>Entitlement</strong><p>Kern conditional use permit (or site plan review on a Kettleman CH pad) with a CEQA initial study and mitigated negative declaration ($18K–$40K, 4–6 months; budget $25K–$60K with kit fox, burrowing owl, cultural and traffic studies), 30-day public review, Planning Commission hearing.</p></div>
+      <div class="card"><div class="dur">+6–12 months if needed</div><strong>Rezone or Williamson Act exit</strong><p>Kings AG-40 has a 40-acre minimum and needs a General Plan amendment and rezone. Williamson Act exit is a 9-year nonrenewal or a cancellation with board findings, hearing, CEQA and a fee of 12.5% of unrestricted market value. Avoid by buying CH, C-2 PD or M-1 land.</p></div>
+      <div class="card"><div class="dur">2–4 months</div><strong>Design and permits</strong><p>Civil engineering and SWPPP, architecture and ADA, well and septic engineering, building and grading permits, health plan check for the kiosk, Caltrans encroachment permit if touching state right-of-way ($181 an hour from January 2026).</p></div>
+      <div class="card"><div class="dur">5–9 months</div><strong>Construction</strong><p>Well first, grade wet for Valley Fever control, fencing, surfacing, shade, restroom set, pedestals and kiosk. PG&amp;E energization runs in parallel (average 182 days, max 357); open on solar if it is late.</p></div>
+    </div>
+
+    <div class="tablewrap"><table>
+      <thead><tr><th>Permit or requirement</th><th>Agency</th><th>Notes and fees found</th></tr></thead>
+      <tbody>
+        <tr><td>Conditional use permit</td><td>Kern Planning / Kings Community Development</td><td>Kern filing fee $1,456 plus $541 preliminary review on a 2024 document, plus an initial-study deposit. Comparable counties charge $8K–$15K deposits. Budget $10K–$25K for processing.</td></tr>
+        <tr><td>CEQA initial study and MND</td><td>County as lead agency</td><td>$18K–$40K consultant cost, 4–6 months; more with biological and cultural surveys.</td></tr>
+        <tr><td>Williamson Act cancellation (if contracted)</td><td>County board, Dept. of Conservation</td><td>12.5% of unrestricted fair market value (25% for Farmland Security Zone). Kings initiates nonrenewal on sub-10-acre parcels.</td></tr>
+        <tr><td>Public water system permit</td><td>County Environmental Health as local primacy agency</td><td>Serving 25+ people a day from a well for 60+ days makes it a transient non-community system: source testing (arsenic, nitrate), certified operator, annual fees. Kings well permit about $490.</td></tr>
+        <tr><td>Septic (OWTS)</td><td>Kern Environmental Health</td><td>Over 500 gallons per acre per day gets referred to the Regional Water Board; a 1,200 gpd restroom on 5 acres stays under.</td></tr>
+        <tr><td>Construction General Permit and SWPPP</td><td>State Water Board</td><td>Triggered by grading more than one acre. Cal/OSHA Valley Fever controls apply to the grading contractor.</td></tr>
+        <tr><td>Caltrans encroachment permit</td><td>Caltrans District 6</td><td>Any work in state right-of-way, a driveway on SR 41 or SR 46, or a drainage tie-in. $181 an hour with deposit. County frontage-road driveways go through county Public Works.</td></tr>
+        <tr><td>Logo sign (blue FOOD panel on I-5)</td><td>Caltrans Logo Sign Program</td><td>Categories are FUEL, FOOD, LODGING, CAMPING, EV CHARGING only. Food business within 3 miles, long hours, sanitary facilities. $160 permit plus $310 rental per sign plus $285 service fees a year. Brown attraction signs are not allowed on freeways.</td></tr>
+        <tr><td>Food facility permits</td><td>County Environmental Health</td><td>Each truck needs its own mobile food facility permit, daily commissary and the 200-foot restroom arrangement. The kiosk needs plan check and an annual permit. County fee schedules could not be retrieved.</td></tr>
+        <tr><td>Business basics</td><td>CDTFA, County Clerk</td><td>Seller's permit; Kern fictitious business name $43; business license.</td></tr>
+        <tr><td>Dog rules and insurance</td><td>Operator-set</td><td>No California statute specific to private dog parks. Rabies vaccination required statewide. Vaccination records, waivers and QR-gated entry are the operator's regime. Animal liability policy $3K–$12K a year.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="budget">
+  <div class="wrap">
+    <div class="eyebrow">7 · Total project budget</div>
+    <h2>About $1.0M low, $2.6M base, $5.9M high</h2>
+    <div class="answer"><p>Recommended configuration: 4–5 acres, about 3 fenced acres, 50–60 cars, prefab flush restroom, well and septic, 4–6 truck pads and a container smoothie kiosk. Low is a Lost Hills or Buttonwillow ag-frontage carve-out built frugally with solar and a trailer restroom. Base is a serviced Kettleman City pad or a 10-acre carve-out with stabilized DG yards and a shaded turf pad. High is the 11.67-acre Kettleman parcel built out fully with asphalt, extensive turf and a long PG&amp;E extension.</p></div>
+    <div class="chart" id="chart-budget"></div>
+    <div class="legend" id="legend-budget"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Budget line</th><th class="n">Low</th><th class="n">Base</th><th class="n">High</th><th>Basis</th></tr></thead>
+      <tbody>
+        <tr><td>Land</td><td class="n">$250,000</td><td class="n">$750,000</td><td class="n">$1,700,000</td><td>5-acre ag carve-out at ~$50K/ac; 1.8-ac serviced Kettleman pad or 10–15 ac carve-out; 11.67-ac CH Kettleman parcel</td></tr>
+        <tr><td>Dog-park hard construction</td><td class="n">$440,000</td><td class="n">$1,000,000</td><td class="n">$2,400,000</td><td>Line items above; base uses frugal surfacing</td></tr>
+        <tr><td>Soft costs (CUP/CEQA, civil/SWPPP, architecture/ADA, water and septic engineering, Caltrans, health plan checks, building permits, legal)</td><td class="n">$155,000</td><td class="n">$250,000</td><td class="n">$400,000</td><td>County fee amounts unverified</td></tr>
+        <tr><td>Williamson Act cancellation</td><td class="n">$0</td><td class="n">$0</td><td class="n">$210,000</td><td>12.5% of ~$1.7M, only if contracted land is bought</td></tr>
+        <tr><td>Food infrastructure</td><td class="n">$75,000</td><td class="n">$200,000</td><td class="n">$450,000</td><td>Pedestals, pads, potable fill, grease/greywater, container kiosk with equipment and plan check</td></tr>
+        <tr><td>Contingency (15% low, 20% base and high on hard + food)</td><td class="n">$77,000</td><td class="n">$240,000</td><td class="n">$570,000</td><td>Wagbar's 15–20% guidance</td></tr>
+        <tr><td>Pre-opening and working capital</td><td class="n">$50,000</td><td class="n">$120,000</td><td class="n">$200,000</td><td>3–6 months of a $200–400K opex</td></tr>
+        <tr class="total"><td>Total project budget</td><td class="n">~$1,050,000</td><td class="n">~$2,560,000</td><td class="n">~$5,930,000</td><td></td></tr>
+      </tbody>
+    </table></div>
+    <div class="cols">
+      <div class="card"><h3>Two phasing levers</h3>
+        <ul>
+          <li>Open on solar with a rented restroom trailer, deferring the prefab restroom and PG&amp;E tie-in: cuts $150K–$250K of opening capex for $20K–$40K a year of rentals.</li>
+          <li>Host trucks on a percentage deal with no pedestals in year one, and add the smoothie kiosk only when you want the FOOD logo sign: defers most of the $200K food line.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Payback</h3>
+        <p>Against base-case revenue of about $1.0M and operating cost of about $300K, a $2.5M project pays back in roughly 3.5 years. Against the low case it never does. That is why the traffic verification comes before any land offer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="verify">
+  <div class="wrap">
+    <div class="eyebrow">8 · What to verify next</div>
+    <h2>The cheapest, highest-leverage work happens before any money goes into land</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Gap</th><th>Why it matters</th><th>Where to get it</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Caltrans 2024 AADT and truck AADT</strong> for I-5 at the Hwy 41, 46 and 58 junctions, plus peak-month factors</td><td>The single biggest revenue driver. Every 5,000 vehicles is about $100K a year at the gate.</td><td><a href="https://www.dot.ca.gov/programs/traffic-operations/census">Caltrans Traffic Census</a> 2024 AADT spreadsheet or GIS layer; District 6 ramp-volume reports</td></tr>
+        <tr><td>Live drive times from downtown LA, the Valley and the Westside to Exits 257, 278 and 309 on Friday afternoon and Sunday evening</td><td>Confirms which exit is actually 2 to 2.5 hours for the target customer</td><td>Google Maps historical traffic</td></tr>
+        <tr><td>Parcel-level zoning and Williamson Act status for the Kettleman 1.82-ac and 11.67-ac lots, the Lost Hills 26.29-ac and 10.9-ac lots, and the Buttonwillow 64.8-ac parcel</td><td>Decides CUP vs rezone vs 12.5% cancellation fee; swings the timeline by a year or more</td><td>Kern and Kings County GIS and ag-preserve maps; title report; listing brokers</td></tr>
+        <tr><td>Will-serve capacity and connection fees from Kettleman City CSD, Lost Hills Utility District, Buttonwillow County Water District</td><td>Kettleman's ~310 acre-feet a year with the state refusing to fund commercial water is the primary site's main risk</td><td>District offices (Kettleman City CSD 559-386-5866)</td></tr>
+        <tr><td>PG&amp;E Rule 15/16 preliminary engineering estimate for the chosen parcel</td><td>Only unpriced six-figure line; decides whether solar is a bridge or the plan</td><td>PG&amp;E new-service application</td></tr>
+        <tr><td>Kern Planning CUP and initial-study deposits; Kern and Kings Environmental Health fee schedules</td><td>Soft-cost stack currently rests on comparable-county fees</td><td>kernplanning.com; Kern Environmental Health 661-862-8740; Kings Master Fee Schedule</td></tr>
+        <tr><td>Whether Kern A-zone and Kings AG-40 or the Kettleman Highway Commercial use list allow a commercial dog park and multi-truck lot by CUP</td><td>Confirms the fast-lane entitlement path</td><td>Pre-application meeting with Kern Planning and Kings Community Development</td></tr>
+        <tr><td>Prefab restroom delivered quote and lead time; off-grid solar quote; fence and DG bids</td><td>Construction figures are cost-guide bands, not bids; restroom guides conflict 5x</td><td>CXT, Romtec, local contractors</td></tr>
+        <tr><td>Current logo-sign eligibility text (hours, "licensed" food facility definition)</td><td>Determines whether the smoothie kiosk alone earns an I-5 FOOD panel</td><td>Caltrans District 6 Logo Coordinator</td></tr>
+        <tr><td>Dog-park liability insurance quotes for a no-alcohol outdoor park in Kern or Kings</td><td>Insurance figures come from one franchisor's marketing content</td><td>Brokers writing animal liability</td></tr>
+        <tr><td>Actual vendor rent at The Patio (Bakersfield), Bravo Farms and Harris Ranch; Bravo Farms dog-park hours and visitor volume</td><td>Grounds the 15% food-share and capture assumptions in corridor reality</td><td>Direct outreach; an afternoon of car counts at Bravoland</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose">
+      <p>The strongest finding is a structure, not a number. The corridor already proves the demand, yet the two commercial dog-park models that exist, the urban membership club and the building-heavy dog bar, are both wrong for a highway stop and one of them just went bankrupt. The roadside version is a day-pass, outdoor, low-fixed-cost utility whose economics look more like a rest area with a gate than like Bar K. Build the yards and the shade first, phase the restroom and the grid connection, host the trucks on a percentage until the stop count is real, and treat the $5 at the gate, not the smoothie, as the product.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <div class="eyebrow">9 · Sources and method</div>
+    <h2>Where the numbers came from</h2>
+    <div class="prose">
+      <p>Five research tracks (location and traffic, land for sale, build costs, food stands, permits and revenue) were run on December 1, 2026, then synthesized. State, county, Caltrans and commercial listing websites were blocked from direct fetching in the research environment, so figures from those sources come from search-result excerpts of the cited pages and are marked for verification. The full report with every inline citation is in the repository at <code>reports/I5 dog park feasibility study.md</code>, with the five note files under <code>research_notes/</code>.</p>
+    </div>
+    <div class="cols">
+      <div class="card"><h3>Traffic, location, climate</h3>
+        <ul>
+          <li><a href="https://www.dot.ca.gov/programs/traffic-operations/census">Caltrans Traffic Census</a></li>
+          <li><a href="https://www.kingscog.org/vertical/Sites/%7BC427AE30-9936-4733-B9D4-140709AD3BBF%7D/uploads/Appendix_1A-State_Routes_-_Final_2018.pdf">Kings County 2018 RTP, state route tables</a></li>
+          <li><a href="https://www.epa.gov/sites/default/files/2019-08/documents/final_draft_kettleman_ej_analysis.pdf">EPA Kettleman Hills environmental justice analysis</a></li>
+          <li><a href="https://www.constructionowners.com/ca/news/major-roadwork-coming-to-popular-i-5-pit-stop">Kettleman City roundabout coverage, Nov 2025</a></li>
+          <li><a href="https://wagwalking.com/lifestyle/parks/bravoland-dog-park">Bravoland dog park reviews</a></li>
+          <li><a href="https://oehha.ca.gov/sites/default/files/media/2026-09/05_ValleyFever.pdf">OEHHA Valley Fever indicators</a></li>
+        </ul>
+      </div>
+      <div class="card"><h3>Land and water</h3>
+        <ul>
+          <li><a href="https://www.pearsonrealty.com/brochures/9893.pdf">Pearson Realty, Kettleman Hwy Open Ground</a></li>
+          <li><a href="https://hoekstra.land/property/1-82-acre-california-i-5-hwy-41-qsr-site/">Hoekstra, 1.82-acre I-5 &amp; Hwy 41 site</a></li>
+          <li><a href="https://www.loopnet.com/Listing/Hwy-46-I-5-Lost-Hills-CA/33365803/">LoopNet, Lost Hills 26.29 acres</a></li>
+          <li><a href="https://www.commercialcafe.com/commercial-property/us/ca/buttonwillow/button-willow-land/">CommercialCafe, Buttonwillow 64.8 acres</a></li>
+          <li><a href="https://sjvwater.org/water-continued-to-be-a-dominant-factor-in-kern-county-ag-land-values-in-2025/">SJV Water, Kern ag land values 2025</a></li>
+          <li><a href="https://gvwire.com/2021/10/26/state-gives-kettleman-city-a-few-acre-feet-of-water-and-not-a-drop-more">GV Wire, Kettleman City water allocation</a></li>
+        </ul>
+      </div>
+      <div class="card"><h3>Build and operate</h3>
+        <ul>
+          <li><a href="https://khak.com/cedar-rapids-new-dog-park-2/">Cedar Rapids 10-acre dog park bid</a></li>
+          <li><a href="https://plantscience.psu.edu/research/centers/ssrc/research/synthetic-turf-surface-temperature">Penn State synthetic turf temperatures</a></li>
+          <li><a href="https://cpuc.ca.gov/-/media/cpuc-website/divisions/energy-division/documents/infrastructure/energization/fact-sheet-energization-091224.pdf">CPUC energization fact sheet</a></li>
+          <li><a href="https://www.wagbar.com/the-economics-of-running-a-dog-park-bar-what-the-numbers-actually-look-like">Wagbar franchise economics</a></li>
+          <li><a href="https://www.stlpr.org/economy-business/2025-07-29/bar-k-dog-bar-closes-all-locations-citing-st-louis-rising-costs">Bar K closure, STLPR</a></li>
+          <li><a href="https://vcresearch.berkeley.edu/node/29116">Berkeley, Valley Fever and new wells</a></li>
+        </ul>
+      </div>
+      <div class="card"><h3>Food, labor, permits</h3>
+        <ul>
+          <li><a href="https://california.public.law/codes/health_and_safety_code_section_114375">Health &amp; Safety Code 114375, farm stands</a></li>
+          <li><a href="https://www.gov.ca.gov/2026/07/31/governor-newsom-announces-california-will-raise-statewide-minimum-wage/">California minimum wage 2027 announcement</a></li>
+          <li><a href="https://s.gifford.ucdavis.edu/uploads/pub/2024/04/02/martinfarm_labor2024_GUL4y4w.pdf">UC Davis Gifford Center, farm labor costs</a></li>
+          <li><a href="https://kernplanning.com/informational-guides/info-guide-conditional-use-permit/">Kern County CUP guide</a></li>
+          <li><a href="https://conservation.ca.gov/dlrp/wa/Documents/Williamson%20Act%20FAQ%202024.pdf">Williamson Act FAQ 2024</a></li>
+          <li><a href="https://dot.ca.gov/programs/safety-programs/logo-signs">Caltrans Logo Sign Program</a></li>
+          <li><a href="https://www.dot.mn.gov/restareas/pdf/user-surveys/1996KettleRiverUserSurvey.pdf">MnDOT rest-area user survey</a></li>
+          <li><a href="https://www.mazdausa.com/resource-center/road-trip-with-dog">Mazda 2024 dog road-trip survey</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><p>Figures are planning bands from cost guides, listings and public surveys, not bids or measured counts. Everything in the "verify next" list should be confirmed before a land offer.</p></div></footer>
+
+<script>
+(function () {
+  var SC = {
+    low:  { dogs: '~37,000', dogsub: '101 a day from 84 cars', rev: '$221K', revsub: '$184K gate + $37K food rent', budget: '$1.05M', budsub: 'Land $250K · build $440K · soft $155K', time: '~15 mo', timesub: 'Lost Hills or Buttonwillow carve-out, solar + trailer restroom', aadt: '35,000' },
+    base: { dogs: '~160,000', dogsub: '437 a day from 336 cars', rev: '$1.02M', revsub: '$797K gate + $221K food rent', budget: '$2.56M', budsub: 'Land $750K · build $1.0M · soft $250K', time: '20–24 mo', timesub: 'Kern CUP or Kettleman commercial pad', aadt: '40,000' },
+    high: { dogs: '~554,000', dogsub: '1,519 a day from 1,012 cars', rev: '$3.77M', revsub: '$2.77M gate + $997K food rent', budget: '$5.93M', budsub: 'Land $1.7M · build $2.4M · soft $400K', time: '30–36 mo', timesub: 'Kings rezone or Williamson Act cancellation', aadt: '45,000' }
+  };
+  var btns = document.querySelectorAll('.toggle button');
+  function setScenario(k) {
+    var d = SC[k];
+    document.querySelectorAll('[data-k]').forEach(function (el) { var v = d[el.getAttribute('data-k')]; if (v != null) el.textContent = v; });
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sc') === k)); });
+    try { localStorage.setItem('i5-sc', k); } catch (e) {}
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { setScenario(b.getAttribute('data-sc')); }); });
+  var saved = null; try { saved = localStorage.getItem('i5-sc'); } catch (e) {}
+  if (saved && SC[saved]) setScenario(saved);
+
+  // nav highlight
+  var links = document.querySelectorAll('.nav a');
+  var secs = Array.prototype.map.call(links, function (a) { return document.querySelector(a.getAttribute('href')); });
+  function onScroll() {
+    var y = window.scrollY + 120, cur = -1;
+    secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // tooltip
+  var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+  function showTip(e, text) { tip.textContent = text; tip.hidden = false; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; }
+  function hideTip() { tip.hidden = true; }
+  function fmtK(v) { return v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '') + 'M' : '$' + Math.round(v / 1e3) + 'K'; }
+
+  // Chart 1: gate revenue vs AADT, base-case capture (dogs/day = aadt*0.7*0.12*0.10*1.3; revenue = *365*5)
+  (function () {
+    var W = 720, H = 300, m = { t: 20, r: 20, b: 44, l: 56 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var xs = [25000, 30000, 35000, 40000, 45000, 50000];
+    var ys = xs.map(function (a) { return a * 0.7 * 0.12 * 0.10 * 1.3 * 365 * 5; });
+    var ymax = 1000000;
+    var y = function (v) { return m.t + ph - v / ymax * ph; };
+    var bw = pw / xs.length, barW = Math.min(64, bw * 0.6);
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gate revenue per year at six traffic levels">';
+    s += '<g class="grid">';
+    [0, 250000, 500000, 750000, 1000000].forEach(function (v) { s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (m.l - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtK(v) + '</text>'; });
+    s += '</g><g class="axis"><line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(0) + '" y2="' + y(0) + '"/></g>';
+    xs.forEach(function (a, i) {
+      var cx = m.l + bw * i + bw / 2, v = ys[i], top = y(v), h = y(0) - top;
+      var base = a === 40000;
+      s += '<g class="bar" data-i="' + i + '"><rect x="' + (cx - barW / 2) + '" y="' + top + '" width="' + barW + '" height="' + h + '" rx="4" ry="4" fill="var(--s1)" opacity="' + (base ? 1 : 0.55) + '"/>';
+      s += '<rect x="' + (cx - barW / 2) + '" y="' + (y(0) - 4) + '" width="' + barW + '" height="4" fill="var(--s1)" opacity="' + (base ? 1 : 0.55) + '"/>';
+      s += '<text class="val" x="' + cx + '" y="' + (top - 6) + '" text-anchor="middle">' + fmtK(v) + '</text>';
+      s += '<text x="' + cx + '" y="' + (H - 22) + '" text-anchor="middle">' + (a / 1000) + 'K' + (base ? ' (model)' : '') + '</text>';
+      s += '<rect class="hit" x="' + (m.l + bw * i) + '" y="' + m.t + '" width="' + bw + '" height="' + ph + '" fill="transparent" data-v="' + Math.round(v) + '" data-a="' + a + '"/></g>';
+    });
+    s += '<text x="' + (m.l + pw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">I-5 vehicles per day (AADT)</text>';
+    s += '<g class="ref"><line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(300000) + '" y2="' + y(300000) + '"/><text x="' + (W - m.r) + '" y="' + (y(300000) - 5) + '" text-anchor="end">covers $300K opex</text>';
+    s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(540000) + '" y2="' + y(540000) + '"/><text x="' + (W - m.r) + '" y="' + (y(540000) - 5) + '" text-anchor="end">opex + 10-yr payback on $2.4M</text></g>';
+    s += '</svg>';
+    var el = document.getElementById('chart-aadt'); el.innerHTML = s;
+    el.querySelectorAll('.hit').forEach(function (r) {
+      r.addEventListener('mousemove', function (e) { var v = +r.getAttribute('data-v'), a = +r.getAttribute('data-a'); showTip(e, (a / 1000) + 'K vehicles/day · ' + Math.round(v / 5 / 1000) + 'K dogs/yr · ' + fmtK(v) + ' gate'); });
+      r.addEventListener('mouseleave', hideTip);
+    });
+  })();
+
+  // Chart 2: budget stack
+  (function () {
+    var lines = [
+      { n: 'Land', c: 'var(--s1)', v: [250000, 750000, 1700000] },
+      { n: 'Hard construction', c: 'var(--s2)', v: [440000, 1000000, 2400000] },
+      { n: 'Soft costs', c: 'var(--s3)', v: [155000, 250000, 400000] },
+      { n: 'Williamson Act', c: 'var(--s4)', v: [0, 0, 210000] },
+      { n: 'Food infrastructure', c: 'var(--s5)', v: [75000, 200000, 450000] },
+      { n: 'Contingency', c: 'var(--s6)', v: [77000, 240000, 570000] },
+      { n: 'Working capital', c: 'var(--s7)', v: [50000, 120000, 200000] }
+    ];
+    var cols = ['Low', 'Base', 'High'];
+    var W = 720, H = 320, m = { t: 24, r: 20, b: 32, l: 56 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b, ymax = 6000000;
+    var y = function (v) { return m.t + ph - v / ymax * ph; };
+    var bw = pw / 3, barW = Math.min(120, bw * 0.5);
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Total project budget by scenario, stacked by line">';
+    s += '<g class="grid">';
+    [0, 2000000, 4000000, 6000000].forEach(function (v) { s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (m.l - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v ? '$' + v / 1e6 + 'M' : '$0') + '</text>'; });
+    s += '</g>';
+    cols.forEach(function (c, ci) {
+      var cx = m.l + bw * ci + bw / 2, acc = 0, total = 0;
+      lines.forEach(function (l) { total += l.v[ci]; });
+      lines.forEach(function (l) {
+        var v = l.v[ci]; if (!v) return;
+        var y1 = y(acc + v), y2 = y(acc), h = Math.max(0, y2 - y1 - 2);
+        s += '<rect x="' + (cx - barW / 2) + '" y="' + y1 + '" width="' + barW + '" height="' + h + '" fill="' + l.c + '" data-n="' + l.n + '" data-v="' + v + '" data-c="' + c + '"/>';
+        acc += v;
+      });
+      s += '<text class="val" x="' + cx + '" y="' + (y(total) - 8) + '" text-anchor="middle">' + fmtK(total) + '</text>';
+      s += '<text x="' + cx + '" y="' + (H - 10) + '" text-anchor="middle">' + c + '</text>';
+    });
+    s += '<g class="axis"><line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(0) + '" y2="' + y(0) + '"/></g></svg>';
+    var el = document.getElementById('chart-budget'); el.innerHTML = s;
+    el.querySelectorAll('rect[data-n]').forEach(function (r) {
+      r.addEventListener('mousemove', function (e) { showTip(e, r.getAttribute('data-c') + ' · ' + r.getAttribute('data-n') + ' · ' + fmtK(+r.getAttribute('data-v'))); });
+      r.addEventListener('mouseleave', hideTip);
+    });
+    document.getElementById('legend-budget').innerHTML = lines.map(function (l) { return '<span><i style="background:' + l.c + '"></i>' + l.n + '</span>'; }).join('');
+  })();
+})();
+</script>
